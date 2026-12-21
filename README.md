@@ -14,6 +14,9 @@ cd android-kotlin-training
 git checkout sesi-2   # pindah ke hasil sesi lain
 ```
 
+Panduan langkah demi langkah kedua sesi (kode kunci, screenshot, troubleshooting) tersedia dalam PDF:
+[`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf).
+
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
 Hasil praktik "Step-by-step: Aplikasi Katalog Kursus" (slide 105–107).
@@ -32,7 +35,7 @@ Hasil praktik "Step-by-step: Aplikasi Katalog Kursus" (slide 105–107).
 - **Tema**: Material 3 light/dark (palet ala Material Theme Builder) di `ui/theme`; tidak ada warna
   atau ukuran huruf hardcode di luar tema. Semua teks UI ada di `strings.xml`.
 
-### Struktur package
+### Struktur package (branch `sesi-1`)
 
 ```
 id.my.jvm.katalogkursus
@@ -64,16 +67,93 @@ id.my.jvm.katalogkursus
 | Layout tablet `BoxWithConstraints` (106) | #6 |
 | Perbaikan warna `Card` (surfaceContainer roles) | #7 |
 
+## Sesi 2 — State Management, Navigation & Android Architecture
+
+Aplikasi yang sama dirapikan dengan ViewModel, Navigation Compose type-safe, Hilt, Repository, Use Case,
+build variant, dan unit test. Branch `sesi-2` dicabang dari `sesi-1`.
+
+### Fitur & konsep
+
+- **State di ViewModel**: setiap layar punya satu `UiState` immutable yang diekspos sebagai `StateFlow`
+  (`stateIn(WhileSubscribed(5_000))`) dan dikumpulkan dengan `collectAsStateWithLifecycle()`.
+  Input pengguna disimpan di `SavedStateHandle` sehingga selamat dari rotasi dan process death.
+- **Unidirectional data flow**: Screen stateless menerima state + callback; event sekali jalan
+  (mis. sukses daftar) disimpan sebagai state lalu direset setelah ditangani.
+- **Route vs Screen**: `*Route` mengambil ViewModel (`hiltViewModel()`) dan meneruskan navigasi;
+  `*Screen` murni UI dan bisa di-preview.
+- **Navigation Compose type-safe**: route `@Serializable` (`Beranda`, `Detail(kursusId)`,
+  `FormPendaftaran(kursusId)`, `Profil`), argumen dibaca di ViewModel dengan `toRoute()`.
+  Bottom bar Beranda/Profil memakai `saveState`/`restoreState`; setelah daftar sukses kembali ke Beranda
+  dengan `popUpTo<Beranda>` dan Snackbar di level aplikasi.
+- **Tablet**: `BerandaRoute` tetap menampilkan daftar + detail berdampingan bila lebar ≥ 600dp.
+- **Layer**: `presentation` → `domain` ← `data`, disambungkan oleh Hilt (`di/RepositoryModule`).
+  `FakeKursusRepository` mensimulasikan latensi jaringan dan error (`AppResult` / `AppError`).
+- **Use case**: `GetKursusAktifUseCase` (filter kategori, cari, urutan) dan `DaftarKursusUseCase`
+  (validasi `ValidasiPendaftaran` + simpan).
+- **Build variant**: flavor `dev` (`.dev`, nama "Kursus DEV", badge DEV) dan `prod`, masing-masing dengan
+  `BuildConfig.BASE_URL` sendiri, sehingga keduanya bisa terpasang bersamaan.
+- **Unit test**: use case, repository, dan `BerandaViewModel` dengan fake repository + `kotlinx-coroutines-test`.
+
+### Struktur package (branch `sesi-2`)
+
+```
+id.my.jvm.katalogkursus
+├── App.kt                       // @HiltAndroidApp
+├── MainActivity.kt              // @AndroidEntryPoint
+├── domain/                      // Kotlin murni, tanpa Android
+│   ├── model/                   // Kursus, Urutan, FilterKursus, Pendaftaran, AppResult, AppError
+│   ├── repository/              // interface KursusRepository
+│   ├── usecase/                 // GetKursusAktifUseCase, DaftarKursusUseCase
+│   └── validation/              // ValidasiPendaftaran
+├── data/repository/             // FakeKursusRepository
+├── di/RepositoryModule.kt       // @Binds KursusRepository -> FakeKursusRepository
+└── presentation/
+    ├── KatalogApp.kt            // Scaffold + NavHost + bottom bar
+    ├── navigation/Routes.kt     // route @Serializable
+    ├── beranda/                 // BerandaRoute, BerandaScreen, BerandaUiState, BerandaViewModel
+    ├── detail/                  // DetailRoute/Screen, DetailViewModel (sealed DetailUiState)
+    ├── form/                    // FormPendaftaranRoute/Screen, FormUiState, FormViewModel
+    ├── profil/                  // ProfilRoute/Screen, ProfilViewModel
+    ├── components/              // KartuKursus, KursusGambar, EnvironmentBadge
+    └── theme/
+```
+
+```
+UI (Screen) --event--> ViewModel --> UseCase --> Repository (interface) <-- FakeKursusRepository
+     ^                     |
+     +----- UiState -------+   (StateFlow, satu arah)
+```
+
+### Langkah praktik → commit
+
+| Langkah | Issue |
+|---|---|
+| Dependency Hilt + KSP, Navigation, serialization, lifecycle-compose | #9 |
+| Layer `presentation`/`domain`/`data`/`di`, `KursusRepository`, `FakeKursusRepository` | #10 |
+| `BerandaViewModel` + `BerandaUiState` + `SavedStateHandle`, Screen stateless | #11 |
+| Navigation type-safe, bottom bar, ViewModel Detail/Form/Profil via `toRoute` | #12 |
+| `GetKursusAktifUseCase`, `DaftarKursusUseCase`, `ValidasiPendaftaran` | #13 |
+| Flavor `dev` & `prod`, `BuildConfig.BASE_URL`, badge DEV | #14 |
+| Unit test use case, repository & ViewModel | #15 |
+| Lint: `LocalResources` menggantikan `LocalContext` untuk `getString` | #16 |
+| PDF step-by-step di `docs/` | #17 |
+| README Sesi 2 | #18 |
+
 ## Menjalankan
 
 Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 37.
 
 ```bash
-./gradlew assembleDebug        # build APK debug
-./gradlew lintDebug            # lint
+./gradlew assembleDebug                                  # build APK debug (dev & prod)
+./gradlew assembleDevDebug                               # hanya flavor dev
+./gradlew lintDevDebug lintProdDebug                     # lint per flavor
+./gradlew testDevDebugUnitTest testProdDebugUnitTest     # unit test
 ```
 
-Atau buka folder ini di Android Studio, tunggu Gradle sync, lalu **Run** ke emulator/HP.
+> Di branch `sesi-1` belum ada flavor: pakai `./gradlew assembleDebug` dan `./gradlew lintDebug`.
+
+Atau buka folder ini di Android Studio, tunggu Gradle sync, pilih build variant (`devDebug`/`prodDebug`)
+di panel **Build Variants**, lalu **Run** ke emulator/HP.
 Cek mode gelap (Settings › Display › Dark theme) dan putar layar ke landscape untuk melihat
 layout list-detail.
 
