@@ -4,13 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.presentation.KatalogApp
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
-import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.
@@ -24,18 +20,12 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-
-    // Field injection dari Hilt. Sementara: langkah berikutnya memindahkan akses data ke ViewModel.
-    @Inject
-    lateinit var repository: KursusRepository
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             KatalogKursusTheme {
-                val daftarKursus by repository.observeAll().collectAsStateWithLifecycle(initialValue = emptyList())
-                KatalogApp(daftarKursus = daftarKursus)
+                KatalogApp()
             }
         }
     }
