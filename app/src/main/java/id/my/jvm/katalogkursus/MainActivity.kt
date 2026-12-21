@@ -4,13 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import id.my.jvm.katalogkursus.data.DataKursus
+import id.my.jvm.katalogkursus.ui.beranda.BerandaScreen
 import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
 
 /**
@@ -29,24 +24,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             KatalogKursusTheme {
-                Scaffold(Modifier.fillMaxSize()) { padding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(padding),
-                    )
-                }
+                BerandaScreen(daftarKursus = DataKursus.daftar, onKlikKursus = {})
             }
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text("Hello $name!", modifier = modifier)
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    KatalogKursusTheme { Greeting("Android") }
 }

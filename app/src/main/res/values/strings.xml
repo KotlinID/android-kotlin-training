@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Katalog Kursus</string>
+
+    <!-- Beranda -->
+    <string name="label_cari">Cari kursus</string>
+    <string name="cd_cari">Cari kursus</string>
+    <string name="cd_tutup_cari">Tutup pencarian</string>
+    <string name="cd_gambar_kursus">Gambar kursus %1$s</string>
+    <string name="info_kursus">%1$s · %2$d materi · %3$s</string>
+    <string name="gratis">Gratis</string>
+    <string name="kosong">Kursus tidak ditemukan</string>
 </resources>
