@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,7 +39,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import id.my.jvm.katalogkursus.BuildConfig
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.presentation.components.EnvironmentBadge
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Urutan
 import id.my.jvm.katalogkursus.presentation.components.KartuKursus
@@ -80,7 +83,12 @@ fun BerandaScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.judul_beranda))
+                        EnvironmentBadge(label = BuildConfig.ENV_LABEL, modifier = Modifier.padding(start = 8.dp))
+                    }
+                },
                 actions = {
                     IconButton(onClick = { sheetUrutan = true }) {
                         Icon(painterResource(R.drawable.ic_sort), contentDescription = stringResource(R.string.cd_urutkan))

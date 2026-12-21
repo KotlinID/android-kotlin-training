@@ -1,7 +1,8 @@
 <resources>
-    <string name="app_name">Katalog Kursus</string>
+    <!-- app_name dibuat per flavor lewat resValue di app/build.gradle.kts -->
 
     <!-- Beranda -->
+    <string name="judul_beranda">Katalog Kursus</string>
     <string name="label_cari">Cari kursus</string>
     <string name="cd_cari">Cari kursus</string>
     <string name="cd_tutup_cari">Tutup pencarian</string>

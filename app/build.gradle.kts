@@ -24,6 +24,25 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Satu codebase, dua environment. Build variant = flavor × build type (devDebug, prodRelease, ...).
+    flavorDimensions += "env"
+    productFlavors {
+        create("dev") {
+            dimension = "env"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("String", "BASE_URL", "\"https://dev-api.contoh.id/v1/\"")
+            buildConfigField("String", "ENV_LABEL", "\"DEV\"")
+            resValue("string", "app_name", "Kursus DEV")
+        }
+        create("prod") {
+            dimension = "env"
+            buildConfigField("String", "BASE_URL", "\"https://api.contoh.id/v1/\"")
+            buildConfigField("String", "ENV_LABEL", "\"\"")
+            resValue("string", "app_name", "Katalog Kursus")
+        }
+    }
+
     buildTypes {
         release {
             optimization {
@@ -38,6 +57,8 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
+        resValues = true
     }
 }
 
