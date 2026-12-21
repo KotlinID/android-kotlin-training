@@ -42,4 +42,7 @@
     <string name="tombol_daftar_kursus">Daftar Kursus</string>
     <string name="cd_tambah_favorit">Tambahkan ke favorit</string>
     <string name="cd_hapus_favorit">Hapus dari favorit</string>
+
+    <!-- Tablet -->
+    <string name="pilih_kursus">Pilih kursus untuk melihat detail</string>
 </resources>

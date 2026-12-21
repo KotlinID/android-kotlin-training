@@ -60,6 +60,7 @@ fun BerandaScreen(
     daftarKursus: List<Kursus>,
     onKlikKursus: (Kursus) -> Unit,
     modifier: Modifier = Modifier,
+    terpilihId: Int? = null,
 ) {
     var kategori by rememberSaveable { mutableStateOf(DataKursus.SEMUA) }
     var cariAktif by rememberSaveable { mutableStateOf(false) }
@@ -112,7 +113,7 @@ fun BerandaScreen(
                 terpilih = kategori,
                 onPilih = { kategori = it },
             )
-            DaftarKursus(daftar = tampil, onKlikKursus = onKlikKursus)
+            DaftarKursus(daftar = tampil, onKlikKursus = onKlikKursus, terpilihId = terpilihId)
         }
     }
 
