@@ -49,6 +49,10 @@ private val LightColors = lightColorScheme(
     surfaceContainer = SurfaceContainerLight,
     surfaceContainerLow = SurfaceContainerLowLight,
     surfaceContainerHigh = SurfaceContainerHighLight,
+    surfaceContainerHighest = SurfaceContainerHighestLight,
+    surfaceContainerLowest = SurfaceContainerLowestLight,
+    surfaceBright = SurfaceBrightLight,
+    surfaceDim = SurfaceDimLight,
 )
 
 private val DarkColors = darkColorScheme(
@@ -79,6 +83,10 @@ private val DarkColors = darkColorScheme(
     surfaceContainer = SurfaceContainerDark,
     surfaceContainerLow = SurfaceContainerLowDark,
     surfaceContainerHigh = SurfaceContainerHighDark,
+    surfaceContainerHighest = SurfaceContainerHighestDark,
+    surfaceContainerLowest = SurfaceContainerLowestDark,
+    surfaceBright = SurfaceBrightDark,
+    surfaceDim = SurfaceDimDark,
 )
 
 /**
