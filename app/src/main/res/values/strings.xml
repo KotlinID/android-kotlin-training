@@ -9,4 +9,20 @@
     <string name="info_kursus">%1$s · %2$d materi · %3$s</string>
     <string name="gratis">Gratis</string>
     <string name="kosong">Kursus tidak ditemukan</string>
+
+    <!-- Form pendaftaran -->
+    <string name="judul_form">Form Pendaftaran</string>
+    <string name="cd_kembali">Kembali</string>
+    <string name="label_nama">Nama lengkap</string>
+    <string name="label_email">Email</string>
+    <string name="label_level">Level kemampuan</string>
+    <string name="label_setuju">Saya menyetujui syarat &amp; ketentuan</string>
+    <string name="error_nama">Nama minimal 3 karakter</string>
+    <string name="error_email">Format email tidak valid</string>
+    <string name="tombol_daftar">Daftar</string>
+    <string name="pendaftaran_berhasil">Berhasil mendaftar di %1$s</string>
+    <string name="dialog_batal_judul">Batalkan pendaftaran?</string>
+    <string name="dialog_batal_isi">Data yang sudah diisi akan hilang.</string>
+    <string name="dialog_batal_ya">Batalkan</string>
+    <string name="dialog_batal_tidak">Lanjut mengisi</string>
 </resources>
