@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.beranda
+package id.my.jvm.katalogkursus.presentation.beranda
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,11 +37,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.data.DataKursus
-import id.my.jvm.katalogkursus.data.Kursus
-import id.my.jvm.katalogkursus.data.Urutan
-import id.my.jvm.katalogkursus.ui.components.KartuKursus
-import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
+import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.domain.model.Urutan
+import id.my.jvm.katalogkursus.presentation.components.KartuKursus
+import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 
 /**
  * Created by IntelliJ IDEA.
@@ -62,14 +62,14 @@ fun BerandaScreen(
     modifier: Modifier = Modifier,
     terpilihId: Int? = null,
 ) {
-    var kategori by rememberSaveable { mutableStateOf(DataKursus.SEMUA) }
+    var kategori by rememberSaveable { mutableStateOf(Kursus.SEMUA) }
     var cariAktif by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var urutan by rememberSaveable { mutableStateOf(Urutan.JUDUL) }
     var sheetUrutan by rememberSaveable { mutableStateOf(false) }
 
     val tampil = daftarKursus
-        .filter { kategori == DataKursus.SEMUA || it.kategori == kategori }
+        .filter { kategori == Kursus.SEMUA || it.kategori == kategori }
         .filter { it.judul.contains(query, ignoreCase = true) }
         .let(urutan::terapkan)
 
@@ -109,7 +109,7 @@ fun BerandaScreen(
                 )
             }
             FilterKategori(
-                kategori = DataKursus.kategori,
+                kategori = Kursus.KATEGORI,
                 terpilih = kategori,
                 onPilih = { kategori = it },
             )
@@ -129,6 +129,14 @@ fun BerandaScreen(
         }
     }
 }
+
+/** Label tampilan untuk tiap urutan (resource Android tetap di presentation layer). */
+val Urutan.label: Int
+    get() = when (this) {
+        Urutan.JUDUL -> R.string.urut_judul
+        Urutan.TERMURAH -> R.string.urut_termurah
+        Urutan.TERPOPULER -> R.string.urut_terpopuler
+    }
 
 @Composable
 fun PilihUrutan(terpilih: Urutan, onPilih: (Urutan) -> Unit, modifier: Modifier = Modifier) {
@@ -222,6 +230,6 @@ fun DaftarKursus(
 @Composable
 private fun BerandaScreenPreview() {
     KatalogKursusTheme {
-        BerandaScreen(daftarKursus = DataKursus.daftar, onKlikKursus = {})
+        BerandaScreen(daftarKursus = previewKursus, onKlikKursus = {})
     }
 }

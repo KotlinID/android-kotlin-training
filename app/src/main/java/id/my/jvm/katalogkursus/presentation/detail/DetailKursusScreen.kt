@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.detail
+package id.my.jvm.katalogkursus.presentation.detail
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -40,10 +40,11 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.data.DataKursus
-import id.my.jvm.katalogkursus.data.Kursus
-import id.my.jvm.katalogkursus.ui.components.KursusGambar
-import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
+import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.components.KursusGambar
+import id.my.jvm.katalogkursus.presentation.components.gambarKategori
+import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import id.my.jvm.katalogkursus.util.toRupiah
 
 /**
@@ -101,7 +102,7 @@ fun DetailKursusContent(kursus: Kursus, onDaftar: () -> Unit, modifier: Modifier
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         KursusGambar(
-            gambar = kursus.gambar,
+            gambar = gambarKategori(kursus.kategori),
             contentDescription = stringResource(R.string.cd_gambar_kursus, kursus.judul),
             modifier = Modifier
                 .fillMaxWidth()
@@ -184,7 +185,7 @@ fun TombolFavorit(favorit: Boolean, onToggle: () -> Unit, modifier: Modifier = M
 private fun DetailKursusPreview() {
     KatalogKursusTheme {
         DetailKursusScreen(
-            kursus = DataKursus.daftar[1],
+            kursus = previewKursus[1],
             favorit = true,
             onToggleFavorit = {},
             onDaftar = {},

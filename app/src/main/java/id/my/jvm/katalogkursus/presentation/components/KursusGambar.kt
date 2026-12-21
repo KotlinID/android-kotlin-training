@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.components
+package id.my.jvm.katalogkursus.presentation.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import id.my.jvm.katalogkursus.R
 
 /**
  * Created by IntelliJ IDEA.
@@ -45,4 +46,14 @@ fun KursusGambar(
             modifier = Modifier.fillMaxSize(0.5f),
         )
     }
+}
+
+/** Ilustrasi (vector drawable) untuk tiap kategori kursus. */
+@DrawableRes
+fun gambarKategori(kategori: String): Int = when (kategori) {
+    "Kotlin" -> R.drawable.ic_code
+    "Android" -> R.drawable.ic_phone_android
+    "UI/UX" -> R.drawable.ic_palette
+    "Backend" -> R.drawable.ic_cloud
+    else -> R.drawable.ic_school
 }

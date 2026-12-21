@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.form
+package id.my.jvm.katalogkursus.presentation.form
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -46,9 +46,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.data.DataKursus
-import id.my.jvm.katalogkursus.data.Kursus
-import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
+import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -144,7 +144,7 @@ fun FormPendaftaranScreen(
 
             Text(stringResource(R.string.label_level), style = MaterialTheme.typography.titleMedium)
             Column(Modifier.selectableGroup()) {
-                DataKursus.level.forEach { opsi ->
+                Kursus.LEVEL.forEach { opsi ->
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -199,6 +199,6 @@ fun FormPendaftaranScreen(
 @Composable
 private fun FormPendaftaranPreview() {
     KatalogKursusTheme {
-        FormPendaftaranScreen(kursus = DataKursus.daftar[2], onKembali = {})
+        FormPendaftaranScreen(kursus = previewKursus[2], onKembali = {})
     }
 }

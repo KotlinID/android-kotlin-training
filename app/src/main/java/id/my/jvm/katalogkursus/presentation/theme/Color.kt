@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.theme
+package id.my.jvm.katalogkursus.presentation.theme
 
 import androidx.compose.ui.graphics.Color
 

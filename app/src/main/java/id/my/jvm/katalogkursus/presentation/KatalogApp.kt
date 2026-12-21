@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui
+package id.my.jvm.katalogkursus.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -21,12 +21,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.data.DataKursus
-import id.my.jvm.katalogkursus.data.Kursus
-import id.my.jvm.katalogkursus.ui.beranda.BerandaScreen
-import id.my.jvm.katalogkursus.ui.detail.DetailKursusScreen
-import id.my.jvm.katalogkursus.ui.form.FormPendaftaranScreen
-import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
+import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.beranda.BerandaScreen
+import id.my.jvm.katalogkursus.presentation.detail.DetailKursusScreen
+import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranScreen
+import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 
 /**
  * Created by IntelliJ IDEA.
@@ -49,7 +49,7 @@ private val LEBAR_TABLET = 600.dp
 @Composable
 fun KatalogApp(
     modifier: Modifier = Modifier,
-    daftarKursus: List<Kursus> = DataKursus.daftar,
+    daftarKursus: List<Kursus>,
 ) {
     var kursusId by rememberSaveable { mutableStateOf<Int?>(null) }
     var bukaForm by rememberSaveable { mutableStateOf(false) }
@@ -125,5 +125,5 @@ private fun PilihKursusPlaceholder(modifier: Modifier = Modifier) {
 @PreviewScreenSizes
 @Composable
 private fun KatalogAppPreview() {
-    KatalogKursusTheme { KatalogApp() }
+    KatalogKursusTheme { KatalogApp(daftarKursus = previewKursus) }
 }

@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.theme
+package id.my.jvm.katalogkursus.presentation.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

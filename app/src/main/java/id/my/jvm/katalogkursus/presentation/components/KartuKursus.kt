@@ -1,4 +1,4 @@
-package id.my.jvm.katalogkursus.ui.components
+package id.my.jvm.katalogkursus.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +18,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.data.DataKursus
-import id.my.jvm.katalogkursus.data.Kursus
-import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
+import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import id.my.jvm.katalogkursus.util.toRupiah
 
 /**
@@ -58,7 +57,7 @@ fun KartuKursus(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             KursusGambar(
-                gambar = kursus.gambar,
+                gambar = gambarKategori(kursus.kategori),
                 contentDescription = stringResource(R.string.cd_gambar_kursus, kursus.judul),
                 modifier = Modifier.size(72.dp),
             )
@@ -88,6 +87,6 @@ fun KartuKursus(
 @Composable
 private fun KartuKursusPreview() {
     KatalogKursusTheme {
-        KartuKursus(kursus = DataKursus.daftar[1], onClick = {}, modifier = Modifier.padding(8.dp))
+        KartuKursus(kursus = previewKursus[1], onClick = {}, modifier = Modifier.padding(8.dp))
     }
 }
