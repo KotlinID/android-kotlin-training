@@ -13,8 +13,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -26,6 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -33,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.data.DataKursus
 import id.my.jvm.katalogkursus.data.Kursus
+import id.my.jvm.katalogkursus.data.Urutan
 import id.my.jvm.katalogkursus.ui.components.KartuKursus
 import id.my.jvm.katalogkursus.ui.theme.KatalogKursusTheme
 
@@ -57,10 +64,13 @@ fun BerandaScreen(
     var kategori by rememberSaveable { mutableStateOf(DataKursus.SEMUA) }
     var cariAktif by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    var urutan by rememberSaveable { mutableStateOf(Urutan.JUDUL) }
+    var sheetUrutan by rememberSaveable { mutableStateOf(false) }
 
     val tampil = daftarKursus
         .filter { kategori == DataKursus.SEMUA || it.kategori == kategori }
         .filter { it.judul.contains(query, ignoreCase = true) }
+        .let(urutan::terapkan)
 
     Scaffold(
         modifier = modifier,
@@ -68,6 +78,9 @@ fun BerandaScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton(onClick = { sheetUrutan = true }) {
+                        Icon(painterResource(R.drawable.ic_sort), contentDescription = stringResource(R.string.cd_urutkan))
+                    }
                     IconButton(onClick = {
                         cariAktif = !cariAktif
                         if (!cariAktif) query = ""
@@ -100,6 +113,40 @@ fun BerandaScreen(
                 onPilih = { kategori = it },
             )
             DaftarKursus(daftar = tampil, onKlikKursus = onKlikKursus)
+        }
+    }
+
+    if (sheetUrutan) {
+        ModalBottomSheet(onDismissRequest = { sheetUrutan = false }) {
+            PilihUrutan(
+                terpilih = urutan,
+                onPilih = {
+                    urutan = it
+                    sheetUrutan = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+fun PilihUrutan(terpilih: Urutan, onPilih: (Urutan) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.selectableGroup().padding(bottom = 24.dp)) {
+        Text(
+            stringResource(R.string.judul_urutkan),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+        Urutan.entries.forEach { opsi ->
+            ListItem(
+                headlineContent = { Text(stringResource(opsi.label)) },
+                leadingContent = { RadioButton(selected = opsi == terpilih, onClick = null) },
+                modifier = Modifier.selectable(
+                    selected = opsi == terpilih,
+                    onClick = { onPilih(opsi) },
+                    role = Role.RadioButton,
+                ),
+            )
         }
     }
 }

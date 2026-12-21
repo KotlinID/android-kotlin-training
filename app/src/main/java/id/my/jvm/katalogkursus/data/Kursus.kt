@@ -1,6 +1,7 @@
 package id.my.jvm.katalogkursus.data
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import id.my.jvm.katalogkursus.R
 
 /**
@@ -27,6 +28,19 @@ data class Kursus(
 ) {
     val gratis: Boolean get() = harga == 0L
     val diskon: Boolean get() = hargaNormal > harga
+}
+
+/** Pilihan urutan daftar kursus. */
+enum class Urutan(@param:StringRes val label: Int) {
+    JUDUL(R.string.urut_judul),
+    TERMURAH(R.string.urut_termurah),
+    TERPOPULER(R.string.urut_terpopuler);
+
+    fun terapkan(daftar: List<Kursus>): List<Kursus> = when (this) {
+        JUDUL -> daftar.sortedBy { it.judul }
+        TERMURAH -> daftar.sortedBy { it.harga }
+        TERPOPULER -> daftar.sortedByDescending { it.peserta }
+    }
 }
 
 object DataKursus {

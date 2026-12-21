@@ -25,4 +25,21 @@
     <string name="dialog_batal_isi">Data yang sudah diisi akan hilang.</string>
     <string name="dialog_batal_ya">Batalkan</string>
     <string name="dialog_batal_tidak">Lanjut mengisi</string>
+
+    <!-- Urutan -->
+    <string name="cd_urutkan">Urutkan daftar</string>
+    <string name="judul_urutkan">Urutkan berdasarkan</string>
+    <string name="urut_judul">Judul (A–Z)</string>
+    <string name="urut_termurah">Termurah</string>
+    <string name="urut_terpopuler">Terpopuler</string>
+
+    <!-- Detail -->
+    <string name="judul_detail">Detail Kursus</string>
+    <string name="jumlah_materi">%1$d materi</string>
+    <string name="jumlah_peserta">%1$d peserta terdaftar</string>
+    <string name="selengkapnya">Selengkapnya</string>
+    <string name="lebih_sedikit">Lebih sedikit</string>
+    <string name="tombol_daftar_kursus">Daftar Kursus</string>
+    <string name="cd_tambah_favorit">Tambahkan ke favorit</string>
+    <string name="cd_hapus_favorit">Hapus dari favorit</string>
 </resources>
