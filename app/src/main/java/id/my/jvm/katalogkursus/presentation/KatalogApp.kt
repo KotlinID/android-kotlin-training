@@ -17,7 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -62,7 +62,7 @@ fun KatalogApp(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val resources = LocalResources.current
 
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -116,7 +116,7 @@ fun KatalogApp(
             composable<FormPendaftaran> {
                 FormPendaftaranRoute(
                     onTerdaftar = { judul ->
-                        scope.launch { snackbar.showSnackbar(context.getString(R.string.pendaftaran_berhasil, judul)) }
+                        scope.launch { snackbar.showSnackbar(resources.getString(R.string.pendaftaran_berhasil, judul)) }
                         // Kembali ke Beranda: buang Detail & Form dari back stack.
                         nav.navigate(Beranda) {
                             popUpTo<Beranda> { inclusive = false }
