@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.my.jvm.katalogkursus.domain.model.FilterKursus
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Urutan
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
+import id.my.jvm.katalogkursus.domain.usecase.GetKursusAktifUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -28,6 +30,7 @@ import javax.inject.Inject
 class BerandaViewModel @Inject constructor(
     private val handle: SavedStateHandle,
     private val repository: KursusRepository,
+    getKursusAktif: GetKursusAktifUseCase,
 ) : ViewModel() {
 
     // Input pengguna disimpan di SavedStateHandle agar bertahan saat rotasi & process death.
@@ -37,13 +40,19 @@ class BerandaViewModel @Inject constructor(
     private val urutan = handle.getStateFlow(KEY_URUTAN, Urutan.JUDUL.name)
     private val terpilihId = handle.getStateFlow<Int?>(KEY_TERPILIH, null)
 
-    private val filter = combine(kategori, query, cariAktif, urutan, terpilihId) { k, q, c, u, t ->
-        BerandaUiState(kategori = k, query = q, cariAktif = c, urutan = Urutan.valueOf(u), terpilihId = t)
-    }
+    private val filter = combine(kategori, query, urutan) { k, q, u -> FilterKursus(k, q, Urutan.valueOf(u)) }
 
     val uiState: StateFlow<BerandaUiState> =
-        combine(repository.observeAll(), repository.observeFavorit(), filter) { kursus, favorit, f ->
-            f.copy(isLoading = false, kursus = kursus, favorit = favorit)
+        combine(getKursusAktif(filter), repository.observeFavorit(), filter, cariAktif, terpilihId) { kursus, favorit, f, cari, terpilih ->
+            BerandaUiState(
+                kursus = kursus,
+                favorit = favorit,
+                kategori = f.kategori,
+                query = f.query,
+                cariAktif = cari,
+                urutan = f.urutan,
+                terpilihId = terpilih,
+            )
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),

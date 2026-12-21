@@ -17,6 +17,7 @@ import id.my.jvm.katalogkursus.domain.model.Urutan
 /** Semua yang ditampilkan layar Beranda dalam satu objek immutable: UI = f(state). */
 data class BerandaUiState(
     val isLoading: Boolean = false,
+    /** Kursus yang tampil (sudah difilter & diurutkan oleh GetKursusAktifUseCase). */
     val kursus: List<Kursus> = emptyList(),
     val favorit: Set<Int> = emptySet(),
     val kategori: String = Kursus.SEMUA,
@@ -25,12 +26,6 @@ data class BerandaUiState(
     val urutan: Urutan = Urutan.JUDUL,
     val terpilihId: Int? = null,
 ) {
-    val tampil: List<Kursus>
-        get() = kursus
-            .filter { kategori == Kursus.SEMUA || it.kategori == kategori }
-            .filter { it.judul.contains(query, ignoreCase = true) }
-            .let(urutan::terapkan)
-
     val terpilih: Kursus?
         get() = kursus.firstOrNull { it.id == terpilihId }
 }

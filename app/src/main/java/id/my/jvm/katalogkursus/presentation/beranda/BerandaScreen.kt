@@ -121,7 +121,7 @@ fun BerandaScreen(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
                 DaftarKursus(
-                    daftar = state.tampil,
+                    daftar = state.kursus,
                     onKlikKursus = actions.onKlikKursus,
                     terpilihId = if (showTerpilih) state.terpilihId else null,
                 )

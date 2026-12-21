@@ -10,6 +10,8 @@ import id.my.jvm.katalogkursus.domain.model.AppError
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pendaftaran
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
+import id.my.jvm.katalogkursus.domain.usecase.DaftarKursusUseCase
+import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,7 +35,8 @@ import javax.inject.Inject
 @HiltViewModel
 class FormViewModel @Inject constructor(
     private val handle: SavedStateHandle,
-    private val repository: KursusRepository,
+    repository: KursusRepository,
+    private val daftarKursus: DaftarKursusUseCase,
 ) : ViewModel() {
 
     private val kursusId = handle.toRoute<FormPendaftaran>().kursusId
@@ -73,14 +76,12 @@ class FormViewModel @Inject constructor(
 
     fun daftar() {
         if (status.value.mengirim) return
-        val n = nama.value
-        val e = email.value
-        val l = level.value
-        if (!namaValid(n) || !emailValid(e) || l.isEmpty() || !setuju.value) return
+        val pendaftaran = Pendaftaran(kursusId = kursusId, nama = nama.value, email = email.value, level = level.value)
+        if (!ValidasiPendaftaran.valid(pendaftaran) || !setuju.value) return
 
         viewModelScope.launch {
             status.update { it.copy(mengirim = true, pesanError = null) }
-            val hasil = repository.daftar(Pendaftaran(kursusId = kursusId, nama = n.trim(), email = e, level = l))
+            val hasil = daftarKursus(pendaftaran)
             status.update {
                 when (hasil) {
                     is AppResult.Ok -> it.copy(mengirim = false, terdaftar = true)

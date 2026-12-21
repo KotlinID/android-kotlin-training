@@ -2,6 +2,8 @@ package id.my.jvm.katalogkursus.presentation.form
 
 import androidx.annotation.StringRes
 import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran.emailValid
+import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran.namaValid
 
 /**
  * Created by IntelliJ IDEA.
@@ -13,11 +15,6 @@ import id.my.jvm.katalogkursus.domain.model.Kursus
  * Date: 22/12/26
  * Time: 06.13
  */
-
-private val EMAIL_REGEX = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
-
-fun namaValid(nama: String): Boolean = nama.trim().length >= 3
-fun emailValid(email: String): Boolean = email.trim().matches(EMAIL_REGEX)
 
 /** Seluruh field & status layar Form ada di satu objek. Event sukses disimpan sebagai state. */
 data class FormUiState(

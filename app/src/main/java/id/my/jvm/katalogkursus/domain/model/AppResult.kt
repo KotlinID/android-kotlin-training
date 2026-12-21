@@ -17,4 +17,4 @@ sealed interface AppResult<out T> {
     data class Err(val error: AppError) : AppResult<Nothing>
 }
 
-enum class AppError { JARINGAN, TIDAK_DITEMUKAN, SUDAH_TERDAFTAR, LAIN }
+enum class AppError { JARINGAN, TIDAK_DITEMUKAN, SUDAH_TERDAFTAR, DATA_TIDAK_VALID, LAIN }

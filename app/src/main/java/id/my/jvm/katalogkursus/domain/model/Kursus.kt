@@ -44,6 +44,18 @@ enum class Urutan {
     }
 }
 
+/** Kriteria daftar kursus yang sedang tampil. */
+data class FilterKursus(
+    val kategori: String = Kursus.SEMUA,
+    val query: String = "",
+    val urutan: Urutan = Urutan.JUDUL,
+) {
+    fun terapkan(daftar: List<Kursus>): List<Kursus> = daftar
+        .filter { kategori == Kursus.SEMUA || it.kategori == kategori }
+        .filter { it.judul.contains(query.trim(), ignoreCase = true) }
+        .let(urutan::terapkan)
+}
+
 /** Data pendaftaran peserta ke sebuah kursus. */
 data class Pendaftaran(
     val kursusId: Int,
