@@ -1,32 +1,42 @@
 package id.my.jvm.katalogkursus.presentation
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.presentation.beranda.BerandaActions
-import id.my.jvm.katalogkursus.presentation.beranda.BerandaScreen
-import id.my.jvm.katalogkursus.presentation.beranda.BerandaViewModel
-import id.my.jvm.katalogkursus.presentation.detail.DetailKursusScreen
-import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranScreen
+import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
+import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
+import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
+import id.my.jvm.katalogkursus.presentation.navigation.Beranda
+import id.my.jvm.katalogkursus.presentation.navigation.Detail
+import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
+import id.my.jvm.katalogkursus.presentation.navigation.Profil
+import id.my.jvm.katalogkursus.presentation.profil.ProfilRoute
+import kotlinx.coroutines.launch
 
 /**
  * Created by IntelliJ IDEA.
@@ -36,92 +46,89 @@ import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranScreen
  * Telegram : @hendisantika34
  * Link : s.id/hendisantika
  * Date: 22/12/26
- * Time: 06.11
+ * Time: 06.13
  */
 
-/** Lebar minimum (dp) untuk menampilkan daftar & detail berdampingan. */
-private val LEBAR_TABLET = 600.dp
+/** Tujuan utama di bottom bar. */
+private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
+    BERANDA(Beranda, R.string.tab_beranda, R.drawable.ic_home),
+    PROFIL(Profil, R.string.tab_profil, R.drawable.ic_person),
+}
 
-/**
- * Route Beranda: satu-satunya tempat yang mengambil ViewModel. State mengalir turun ke
- * Screen yang stateless, event naik ke ViewModel lewat lambda (unidirectional data flow).
- */
 @Composable
 fun KatalogApp(
     modifier: Modifier = Modifier,
-    viewModel: BerandaViewModel = hiltViewModel(),
+    nav: NavHostController = rememberNavController(),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var bukaForm by rememberSaveable { mutableStateOf(false) }
-    val kursus = state.terpilih
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
-    val actions = BerandaActions(
-        onKategori = viewModel::onKategori,
-        onQueryChange = viewModel::onQueryChange,
-        onToggleCari = viewModel::onToggleCari,
-        onUrutan = viewModel::onUrutan,
-        onKlikKursus = { viewModel.onPilih(it.id) },
-    )
+    val entry by nav.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val tampilkanBottomBar = Tab.entries.any { destination?.hasRoute(it.route::class) == true }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
-        val tablet = maxWidth >= LEBAR_TABLET
-
-        BackHandler(enabled = bukaForm || (!tablet && kursus != null)) {
-            if (bukaForm) bukaForm = false else viewModel.onPilih(null)
-        }
-
-        when {
-            bukaForm && kursus != null ->
-                FormPendaftaranScreen(kursus = kursus, onKembali = { bukaForm = false })
-
-            tablet -> Row(Modifier.fillMaxSize()) {
-                BerandaScreen(
-                    state = state,
-                    actions = actions,
-                    showTerpilih = true,
-                    modifier = Modifier.weight(0.45f),
-                )
-                VerticalDivider()
-                Box(
-                    Modifier
-                        .weight(0.55f)
-                        .fillMaxHeight(),
-                ) {
-                    if (kursus == null) {
-                        PilihKursusPlaceholder()
-                    } else {
-                        DetailKursusScreen(
-                            kursus = kursus,
-                            favorit = kursus.id in state.favorit,
-                            onToggleFavorit = { viewModel.onToggleFavorit(kursus.id) },
-                            onDaftar = { bukaForm = true },
+    Scaffold(
+        modifier = modifier,
+        // Inset ditangani Scaffold di tiap layar; Scaffold luar hanya menyediakan bottom bar & Snackbar.
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (tampilkanBottomBar) {
+                NavigationBar {
+                    Tab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = destination?.hasRoute(tab.route::class) == true,
+                            onClick = {
+                                nav.navigate(tab.route) {
+                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                            label = { Text(stringResource(tab.label)) },
                         )
                     }
                 }
             }
-
-            kursus != null -> DetailKursusScreen(
-                kursus = kursus,
-                favorit = kursus.id in state.favorit,
-                onToggleFavorit = { viewModel.onToggleFavorit(kursus.id) },
-                onDaftar = { bukaForm = true },
-                onKembali = { viewModel.onPilih(null) },
-            )
-
-            else -> BerandaScreen(state = state, actions = actions)
-        }
-    }
-}
-
-@Composable
-private fun PilihKursusPlaceholder(modifier: Modifier = Modifier) {
-    Surface(modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                stringResource(R.string.pilih_kursus),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = nav,
+            startDestination = Beranda,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        ) {
+            composable<Beranda> {
+                BerandaRoute(
+                    onBukaDetail = { id -> nav.navigate(Detail(id)) },
+                    onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                )
+            }
+            composable<Detail> {
+                DetailRoute(
+                    onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onKembali = nav::navigateUp,
+                )
+            }
+            composable<FormPendaftaran> {
+                FormPendaftaranRoute(
+                    onTerdaftar = { judul ->
+                        scope.launch { snackbar.showSnackbar(context.getString(R.string.pendaftaran_berhasil, judul)) }
+                        // Kembali ke Beranda: buang Detail & Form dari back stack.
+                        nav.navigate(Beranda) {
+                            popUpTo<Beranda> { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                    onKembali = nav::navigateUp,
+                )
+            }
+            composable<Profil> {
+                ProfilRoute(onKlikKursus = { id -> nav.navigate(Detail(id)) })
+            }
         }
     }
 }

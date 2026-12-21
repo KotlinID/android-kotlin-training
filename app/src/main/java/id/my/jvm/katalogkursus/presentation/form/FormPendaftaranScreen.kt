@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -17,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -30,14 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,11 +48,12 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
-import kotlinx.coroutines.launch
 
 /**
  * Created by IntelliJ IDEA.
@@ -59,38 +63,77 @@ import kotlinx.coroutines.launch
  * Telegram : @hendisantika34
  * Link : s.id/hendisantika
  * Date: 22/12/26
- * Time: 06.20
+ * Time: 06.13
  */
 
-private val EMAIL_REGEX = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
+/**
+ * Route Form: menangani event sekali jalan dari state. Navigasi tidak dilakukan di ViewModel,
+ * melainkan lewat lambda [onTerdaftar] dari NavHost.
+ */
+@Composable
+fun FormPendaftaranRoute(
+    onTerdaftar: (judulKursus: String) -> Unit,
+    onKembali: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: FormViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-fun namaValid(nama: String): Boolean = nama.trim().length >= 3
-fun emailValid(email: String): Boolean = email.trim().matches(EMAIL_REGEX)
+    LaunchedEffect(state.terdaftar) {
+        if (state.terdaftar) {
+            onTerdaftar(state.kursus?.judul.orEmpty())
+            viewModel.onTerdaftarDitangani()
+        }
+    }
+
+    FormPendaftaranScreen(
+        state = state,
+        actions = FormActions(
+            onNama = viewModel::onNama,
+            onEmail = viewModel::onEmail,
+            onLevel = viewModel::onLevel,
+            onSetuju = viewModel::onSetuju,
+            onDaftar = viewModel::daftar,
+            onErrorDitampilkan = viewModel::onErrorDitampilkan,
+            onKembali = onKembali,
+        ),
+        modifier = modifier,
+    )
+}
+
+data class FormActions(
+    val onNama: (String) -> Unit = {},
+    val onEmail: (String) -> Unit = {},
+    val onLevel: (String) -> Unit = {},
+    val onSetuju: (Boolean) -> Unit = {},
+    val onDaftar: () -> Unit = {},
+    val onErrorDitampilkan: () -> Unit = {},
+    val onKembali: () -> Unit = {},
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormPendaftaranScreen(
-    kursus: Kursus,
-    onKembali: () -> Unit,
+    state: FormUiState,
+    actions: FormActions,
     modifier: Modifier = Modifier,
 ) {
-    var nama by rememberSaveable { mutableStateOf("") }
-    var email by rememberSaveable { mutableStateOf("") }
-    var level by rememberSaveable { mutableStateOf("") }
-    var setuju by rememberSaveable { mutableStateOf(false) }
+    // Dialog konfirmasi hanya urusan tampilan.
     var dialogBatal by rememberSaveable { mutableStateOf(false) }
-
-    val formValid = namaValid(nama) && emailValid(email) && level.isNotEmpty() && setuju
-    val adaIsian = nama.isNotEmpty() || email.isNotEmpty() || level.isNotEmpty() || setuju
-
     val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val pesanSukses = stringResource(R.string.pendaftaran_berhasil, kursus.judul)
+    val context = LocalContext.current
 
-    val mintaKembali = { if (adaIsian) dialogBatal = true else onKembali() }
+    val mintaKembali = { if (state.adaIsian) dialogBatal = true else actions.onKembali() }
+    BackHandler(enabled = state.adaIsian || state.mengirim) {
+        if (!state.mengirim) dialogBatal = true
+    }
 
-    // Tombol back sistem: konfirmasi dulu bila form sudah diisi.
-    BackHandler(enabled = adaIsian) { dialogBatal = true }
+    state.pesanError?.let { pesan ->
+        LaunchedEffect(pesan) {
+            snackbar.showSnackbar(context.getString(pesan))
+            actions.onErrorDitampilkan()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -99,7 +142,7 @@ fun FormPendaftaranScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.judul_form)) },
                 navigationIcon = {
-                    IconButton(onClick = mintaKembali) {
+                    IconButton(onClick = mintaKembali, enabled = !state.mengirim) {
                         Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.cd_kembali))
                     }
                 },
@@ -115,29 +158,31 @@ fun FormPendaftaranScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(kursus.judul, style = MaterialTheme.typography.titleLarge)
+            Text(state.kursus?.judul.orEmpty(), style = MaterialTheme.typography.titleLarge)
 
             OutlinedTextField(
-                value = nama,
-                onValueChange = { nama = it },
+                value = state.nama,
+                onValueChange = actions.onNama,
                 label = { Text(stringResource(R.string.label_nama)) },
-                isError = nama.isNotEmpty() && !namaValid(nama),
-                supportingText = if (nama.isNotEmpty() && !namaValid(nama)) {
+                isError = state.namaError,
+                supportingText = if (state.namaError) {
                     { Text(stringResource(R.string.error_nama)) }
                 } else null,
                 singleLine = true,
+                enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
-                value = email,
-                onValueChange = { email = it.trim() },
+                value = state.email,
+                onValueChange = actions.onEmail,
                 label = { Text(stringResource(R.string.label_email)) },
-                isError = email.isNotEmpty() && !emailValid(email),
-                supportingText = if (email.isNotEmpty() && !emailValid(email)) {
+                isError = state.emailError,
+                supportingText = if (state.emailError) {
                     { Text(stringResource(R.string.error_email)) }
                 } else null,
                 singleLine = true,
+                enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -148,11 +193,16 @@ fun FormPendaftaranScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .selectable(selected = opsi == level, onClick = { level = opsi }, role = Role.RadioButton)
+                            .selectable(
+                                selected = opsi == state.level,
+                                enabled = !state.mengirim,
+                                onClick = { actions.onLevel(opsi) },
+                                role = Role.RadioButton,
+                            )
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = opsi == level, onClick = null)
+                        RadioButton(selected = opsi == state.level, onClick = null, enabled = !state.mengirim)
                         Text(opsi, Modifier.padding(start = 12.dp))
                     }
                 }
@@ -161,19 +211,30 @@ fun FormPendaftaranScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .toggleable(value = setuju, onValueChange = { setuju = it }, role = Role.Checkbox)
+                    .toggleable(
+                        value = state.setuju,
+                        enabled = !state.mengirim,
+                        onValueChange = actions.onSetuju,
+                        role = Role.Checkbox,
+                    )
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Checkbox(checked = setuju, onCheckedChange = null)
+                Checkbox(checked = state.setuju, onCheckedChange = null, enabled = !state.mengirim)
                 Text(stringResource(R.string.label_setuju), Modifier.padding(start = 12.dp))
             }
 
             Button(
-                onClick = { scope.launch { snackbar.showSnackbar(pesanSukses) } },
-                enabled = formValid,
+                onClick = actions.onDaftar,
+                enabled = state.bisaDaftar,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.tombol_daftar)) }
+            ) {
+                if (state.mengirim) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.tombol_daftar))
+                }
+            }
         }
     }
 
@@ -185,7 +246,7 @@ fun FormPendaftaranScreen(
             confirmButton = {
                 TextButton(onClick = {
                     dialogBatal = false
-                    onKembali()
+                    actions.onKembali()
                 }) { Text(stringResource(R.string.dialog_batal_ya)) }
             },
             dismissButton = {
@@ -199,6 +260,9 @@ fun FormPendaftaranScreen(
 @Composable
 private fun FormPendaftaranPreview() {
     KatalogKursusTheme {
-        FormPendaftaranScreen(kursus = previewKursus[2], onKembali = {})
+        FormPendaftaranScreen(
+            state = FormUiState(kursus = previewKursus[2], nama = "Budi", email = "budi@", level = "Pemula"),
+            actions = FormActions(),
+        )
     }
 }

@@ -45,4 +45,19 @@
 
     <!-- Tablet -->
     <string name="pilih_kursus">Pilih kursus untuk melihat detail</string>
+
+    <!-- Navigasi & Profil -->
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_profil">Profil</string>
+    <string name="judul_profil">Profil</string>
+    <string name="nama_peserta">Peserta Training</string>
+    <string name="jumlah_favorit">%1$d kursus favorit</string>
+    <string name="kursus_favorit">Kursus favorit</string>
+    <string name="favorit_kosong">Belum ada kursus favorit. Ketuk ikon hati di detail kursus.</string>
+    <string name="kursus_tidak_ditemukan">Kursus tidak ditemukan</string>
+
+    <!-- Error pendaftaran -->
+    <string name="error_sudah_terdaftar">Email ini sudah terdaftar di kursus tersebut</string>
+    <string name="error_jaringan">Periksa koneksi internet Anda</string>
+    <string name="error_umum">Terjadi kesalahan, silakan coba lagi</string>
 </resources>

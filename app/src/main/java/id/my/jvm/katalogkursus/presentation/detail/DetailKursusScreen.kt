@@ -3,6 +3,7 @@ package id.my.jvm.katalogkursus.presentation.detail
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -13,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -39,9 +42,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.components.KursusGambar
 import id.my.jvm.katalogkursus.presentation.components.gambarKategori
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
@@ -57,6 +62,33 @@ import id.my.jvm.katalogkursus.util.toRupiah
  * Date: 22/12/26
  * Time: 06.30
  */
+
+/** Route Detail: mengambil ViewModel (di-scope ke back stack entry) lalu meneruskan state ke Screen. */
+@Composable
+fun DetailRoute(
+    onDaftar: (kursusId: Int) -> Unit,
+    onKembali: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DetailViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    when (val s = state) {
+        DetailUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator()
+        }
+        DetailUiState.TidakDitemukan -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.kursus_tidak_ditemukan), style = MaterialTheme.typography.bodyLarge)
+        }
+        is DetailUiState.Sukses -> DetailKursusScreen(
+            kursus = s.kursus,
+            favorit = s.favorit,
+            onToggleFavorit = viewModel::onToggleFavorit,
+            onDaftar = { onDaftar(s.kursus.id) },
+            onKembali = onKembali,
+            modifier = modifier,
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
