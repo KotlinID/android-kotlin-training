@@ -35,3 +35,7 @@ object DaftarArtikel
 
 @Serializable
 data class DetailArtikel(val artikelId: Int)
+
+// Sesi 4
+@Serializable
+object Pengaturan

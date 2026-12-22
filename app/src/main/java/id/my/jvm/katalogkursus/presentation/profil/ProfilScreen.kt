@@ -104,6 +104,7 @@ class ProfilViewModel @Inject constructor(
 @Composable
 fun ProfilRoute(
     onKlikKursus: (Int) -> Unit,
+    onPengaturan: () -> Unit,
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfilViewModel = hiltViewModel(),
@@ -112,6 +113,7 @@ fun ProfilRoute(
     ProfilScreen(
         state = state,
         onKlikKursus = onKlikKursus,
+        onPengaturan = onPengaturan,
         onKeluar = { viewModel.onKeluar(onKeluar) },
         modifier = modifier,
     )
@@ -123,6 +125,7 @@ fun ProfilScreen(
     state: ProfilUiState,
     onKlikKursus: (Int) -> Unit,
     onKeluar: () -> Unit,
+    onPengaturan: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var konfirmasiKeluar by rememberSaveable { mutableStateOf(false) }
@@ -201,6 +204,18 @@ fun ProfilScreen(
             }
             items(state.favorit, key = { it.id }) { kursus ->
                 KartuKursus(kursus = kursus, onClick = { onKlikKursus(kursus.id) })
+            }
+            item {
+                OutlinedButton(
+                    onClick = onPengaturan,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp),
+                ) {
+                    Icon(painterResource(R.drawable.ic_settings), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.tombol_pengaturan))
+                }
             }
             item {
                 OutlinedButton(

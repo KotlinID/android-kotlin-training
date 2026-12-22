@@ -41,7 +41,9 @@ import id.my.jvm.katalogkursus.presentation.navigation.Detail
 import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import id.my.jvm.katalogkursus.presentation.navigation.Login
+import id.my.jvm.katalogkursus.presentation.navigation.Pengaturan
 import id.my.jvm.katalogkursus.presentation.navigation.Profil
+import id.my.jvm.katalogkursus.presentation.pengaturan.PengaturanRoute
 import id.my.jvm.katalogkursus.presentation.profil.ProfilRoute
 import kotlinx.coroutines.launch
 
@@ -165,8 +167,12 @@ fun KatalogApp(
             composable<Profil> {
                 ProfilRoute(
                     onKlikKursus = { id -> nav.navigate(Detail(id)) },
+                    onPengaturan = { nav.navigate(Pengaturan) },
                     onKeluar = { nav.navigate(Login) { popUpTo(nav.graph.id) { inclusive = true } } },
                 )
+            }
+            composable<Pengaturan> {
+                PengaturanRoute(onKembali = nav::navigateUp)
             }
         }
     }

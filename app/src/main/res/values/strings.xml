@@ -103,4 +103,15 @@
     <string name="gagal_muat_halaman">Gagal memuat halaman berikutnya</string>
     <string name="refresh_gagal">Gagal memperbarui: %1$s</string>
     <string name="banner_offline">Anda sedang offline. Menampilkan data terakhir.</string>
+
+    <!-- Sesi 4: Pengaturan (DataStore) -->
+    <string name="judul_pengaturan">Pengaturan</string>
+    <string name="tombol_pengaturan">Pengaturan</string>
+    <string name="pengaturan_tema">Tema</string>
+    <string name="tema_sistem">Ikuti sistem</string>
+    <string name="tema_terang">Terang</string>
+    <string name="tema_gelap">Gelap</string>
+    <string name="pengaturan_urutan_kontak">Urutan kontak</string>
+    <string name="urutan_kontak_nama">Nama (A–Z)</string>
+    <string name="urutan_kontak_terbaru">Terbaru ditambahkan</string>
 </resources>
