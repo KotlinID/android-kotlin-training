@@ -1,11 +1,11 @@
 package id.my.jvm.katalogkursus.data.util
 
-import android.util.Log
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
 import id.my.jvm.katalogkursus.data.remote.dto.ErrorDto
 import id.my.jvm.katalogkursus.domain.model.AppError
 import id.my.jvm.katalogkursus.domain.model.AppException
 import id.my.jvm.katalogkursus.domain.model.AppResult
+import id.my.jvm.katalogkursus.util.KatalogLog
 import java.io.IOException
 import java.net.SocketTimeoutException
 import kotlin.coroutines.cancellation.CancellationException
@@ -33,7 +33,7 @@ suspend fun <T> safeCall(tag: String, block: suspend () -> T): AppResult<T> = tr
     throw e // jangan telan pembatalan coroutine
 } catch (e: Exception) {
     val error = e.toAppError()
-    Log.w(tag, "Gagal: $error", e)
+    KatalogLog.gagal(tag, "Request gagal: $error", e)
     AppResult.Err(error, fields = (e as? HttpException)?.keErrorDto()?.fields.orEmpty())
 }
 

@@ -10,6 +10,7 @@ import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Profil
 import id.my.jvm.katalogkursus.domain.model.map
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
+import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -39,7 +40,10 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun login(email: String, password: String): AppResult<Unit> =
         safeCall(TAG) { api.login(LoginRequest(email.trim(), password)) }
-            .map { tokenStore.simpan(Token(it.accessToken, it.refreshToken)) }
+            .map {
+                tokenStore.simpan(Token(it.accessToken, it.refreshToken))
+                KatalogLog.berhasil(TAG, "Login berhasil, token disimpan")
+            }
 
     override suspend fun logout() {
         safeCall(TAG) { api.logout() } // boleh gagal: mencabut refresh token di server bila bisa
@@ -50,6 +54,6 @@ class AuthRepositoryImpl @Inject constructor(
         safeCall(TAG) { api.profil() }.map { Profil(id = it.id, nama = it.nama, email = it.email) }
 
     private companion object {
-        const val TAG = "AuthRepository"
+        const val TAG = "Auth"
     }
 }

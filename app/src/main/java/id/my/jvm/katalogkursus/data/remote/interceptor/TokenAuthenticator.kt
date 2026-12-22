@@ -1,11 +1,11 @@
 package id.my.jvm.katalogkursus.data.remote.interceptor
 
-import android.util.Log
 import id.my.jvm.katalogkursus.data.auth.SesiManager
 import id.my.jvm.katalogkursus.data.auth.Token
 import id.my.jvm.katalogkursus.data.auth.TokenStore
 import id.my.jvm.katalogkursus.data.remote.api.RefreshApi
 import id.my.jvm.katalogkursus.data.remote.dto.RefreshRequest
+import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import javax.inject.Provider
 import javax.inject.Singleton
@@ -58,8 +58,9 @@ class TokenAuthenticator @Inject constructor(
                     return@withLock response.request.denganToken(kini) // request lain sudah refresh
                 }
                 val refresh = tokenStore.refreshToken() ?: return@withLock null
+                KatalogLog.mulai(TAG, "Access token kedaluwarsa (401), tukar refresh token")
                 val baru = runCatching { refreshApi.get().refresh(RefreshRequest(refresh)) }
-                    .onFailure { Log.w(TAG, "Refresh token gagal", it) }
+                    .onFailure { KatalogLog.gagal(TAG, "Refresh token gagal, sesi berakhir", it) }
                     .getOrNull()
                 if (baru == null) {
                     tokenStore.hapus()
@@ -67,6 +68,7 @@ class TokenAuthenticator @Inject constructor(
                     return@withLock null
                 }
                 tokenStore.simpan(Token(baru.accessToken, baru.refreshToken))
+                KatalogLog.berhasil(TAG, "Token diperbarui, request diulang: ${response.request.url.encodedPath}")
                 response.request.denganToken(baru.accessToken)
             }
         }
@@ -86,6 +88,6 @@ class TokenAuthenticator @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "TokenAuthenticator"
+        const val TAG = "Auth"
     }
 }

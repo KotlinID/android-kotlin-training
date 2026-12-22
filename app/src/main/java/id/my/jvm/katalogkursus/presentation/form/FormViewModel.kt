@@ -12,6 +12,7 @@ import id.my.jvm.katalogkursus.domain.usecase.DaftarKursusUseCase
 import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran
 import id.my.jvm.katalogkursus.presentation.components.pesanRes
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
+import id.my.jvm.katalogkursus.util.KatalogLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +51,10 @@ class FormViewModel @Inject constructor(
 
     private val status = MutableStateFlow(Status())
 
+    init {
+        KatalogLog.mulai(FITUR, "Buka form pendaftaran kursus id=$kursusId")
+    }
+
     val uiState: StateFlow<FormUiState> =
         combine(repository.observe(kursusId), nama, email, level, setuju) { kursus, n, e, l, s ->
             FormUiState(kursus = kursus, nama = n, email = e, level = l, setuju = s)
@@ -76,11 +81,20 @@ class FormViewModel @Inject constructor(
     fun daftar() {
         if (status.value.mengirim) return
         val pendaftaran = Pendaftaran(kursusId = kursusId, nama = nama.value, email = email.value, level = level.value)
-        if (!ValidasiPendaftaran.valid(pendaftaran) || !setuju.value) return
+        if (!ValidasiPendaftaran.valid(pendaftaran) || !setuju.value) {
+            KatalogLog.info(FITUR, "Form pendaftaran belum valid, request tidak dikirim")
+            return
+        }
+        // Nama & email tidak dicatat: data pribadi tidak boleh masuk Logcat.
+        KatalogLog.mulai(FITUR, "Kirim pendaftaran kursus id=$kursusId, level=${pendaftaran.level}")
 
         viewModelScope.launch {
             status.update { it.copy(mengirim = true, pesanError = null) }
             val hasil = daftarKursus(pendaftaran)
+            when (hasil) {
+                is AppResult.Ok -> KatalogLog.berhasil(FITUR, "Pendaftaran kursus id=$kursusId berhasil (201)")
+                is AppResult.Err -> KatalogLog.gagal(FITUR, "Pendaftaran kursus id=$kursusId ditolak: ${hasil.error}")
+            }
             status.update {
                 when (hasil) {
                     is AppResult.Ok -> it.copy(mengirim = false, terdaftar = true)
@@ -100,6 +114,7 @@ class FormViewModel @Inject constructor(
     }
 
     companion object {
+        private const val FITUR = "Kursus"
         internal const val KEY_NAMA = "nama"
         internal const val KEY_EMAIL = "email"
         internal const val KEY_LEVEL = "level"

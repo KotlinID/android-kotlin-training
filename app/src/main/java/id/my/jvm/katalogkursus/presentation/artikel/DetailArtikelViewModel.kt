@@ -10,6 +10,7 @@ import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Artikel
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
 import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
+import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,12 +55,20 @@ class DetailArtikelViewModel @Inject constructor(
     /** Dipanggil saat awal & dari tombol "Coba lagi". Job lama dibatalkan agar tidak ada request ganda. */
     fun muat() {
         job?.cancel()
+        KatalogLog.mulai(FITUR, "Buka detail artikel id=$artikelId")
         job = viewModelScope.launch {
             _uiState.value = DetailArtikelUiState.Loading
             _uiState.value = when (val hasil = repository.detail(artikelId)) {
                 is AppResult.Ok -> DetailArtikelUiState.Sukses(hasil.data)
-                is AppResult.Err -> DetailArtikelUiState.Gagal(hasil.error)
+                is AppResult.Err -> {
+                    KatalogLog.gagal(FITUR, "Detail artikel id=$artikelId gagal: ${hasil.error}")
+                    DetailArtikelUiState.Gagal(hasil.error)
+                }
             }
         }
+    }
+
+    private companion object {
+        const val FITUR = "Artikel"
     }
 }

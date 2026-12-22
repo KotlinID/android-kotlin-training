@@ -2,7 +2,6 @@ package id.my.jvm.katalogkursus.data.remote.mock
 
 import android.content.Context
 import android.net.ConnectivityManager
-import android.util.Log
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
@@ -14,6 +13,7 @@ import id.my.jvm.katalogkursus.data.remote.dto.PendaftaranRequest
 import id.my.jvm.katalogkursus.data.remote.dto.ProfilDto
 import id.my.jvm.katalogkursus.data.remote.dto.RefreshRequest
 import id.my.jvm.katalogkursus.data.remote.dto.TokenResponse
+import id.my.jvm.katalogkursus.util.KatalogLog
 import java.net.InetAddress
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -80,7 +80,7 @@ class MockApiServer @Inject constructor(
         }
     }.also {
         url = it
-        Log.i(TAG, "Server tiruan berjalan di $it")
+        KatalogLog.info("Server tiruan", "Berjalan di $it")
     }
 
     override fun dispatch(request: RecordedRequest): MockResponse {
@@ -203,7 +203,6 @@ class MockApiServer @Inject constructor(
     private fun sekarang(): Long = System.currentTimeMillis() / 1000
 
     private companion object {
-        const val TAG = "MockApiServer"
         const val ACCESS_TTL_DETIK = 120L
         const val LATENSI_MS = 600L
     }

@@ -1,6 +1,5 @@
 package id.my.jvm.katalogkursus.data.repository
 
-import android.util.Log
 import id.my.jvm.katalogkursus.data.remote.api.KursusApi
 import id.my.jvm.katalogkursus.data.remote.mapper.toDomain
 import id.my.jvm.katalogkursus.data.remote.mapper.toRequest
@@ -9,6 +8,7 @@ import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Pendaftaran
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
+import id.my.jvm.katalogkursus.util.KatalogLog
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -61,7 +61,7 @@ class KursusRepositoryImpl @Inject constructor(
         if (ulang) delay(1_000L shl attempt.toInt())
         ulang
     }.catch { e ->
-        Log.w(TAG, "Gagal memuat katalog", e)
+        KatalogLog.gagal(TAG, "Gagal memuat katalog", e)
         emit(emptyList())
     }
 
@@ -75,24 +75,21 @@ class KursusRepositoryImpl @Inject constructor(
 
     override suspend fun daftar(pendaftaran: Pendaftaran): AppResult<Unit> =
         safeCall(TAG) { api.daftarPeserta(pendaftaran.kursusId, pendaftaran.toRequest()) }
-            .also { hasil ->
-                // Nama & email tidak dicatat: data pribadi tidak boleh masuk Logcat.
-                if (hasil is AppResult.Ok) {
-                    Log.i(TAG, "Pendaftaran berhasil: kursus id=${pendaftaran.kursusId}, level=${pendaftaran.level}")
-                }
-            }
+
 
     /** Mutex: beberapa layar yang berlangganan bersamaan tidak memicu request ganda. */
     private suspend fun muatBilaPerlu() = mutex.withLock {
         if (kursus.value == null) {
             val hasil = api.daftar().data.orEmpty().map { it.toDomain() }
-            Log.i(TAG, "Katalog dimuat: ${hasil.size} kursus")
+            KatalogLog.berhasil(TAG, "Katalog dimuat dari API: ${hasil.size} kursus")
             kursus.value = hasil
+        } else {
+            KatalogLog.info(TAG, "Katalog dari cache memori: ${kursus.value?.size} kursus (tanpa request)")
         }
     }
 
     private companion object {
-        const val TAG = "KursusRepository"
+        const val TAG = "Kursus"
         const val MAKS_PERCOBAAN = 3L
     }
 }

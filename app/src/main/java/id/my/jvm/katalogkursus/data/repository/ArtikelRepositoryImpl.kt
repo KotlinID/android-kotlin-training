@@ -1,6 +1,5 @@
 package id.my.jvm.katalogkursus.data.repository
 
-import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -13,6 +12,7 @@ import id.my.jvm.katalogkursus.domain.model.AppError
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Artikel
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
+import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 
@@ -44,13 +44,13 @@ class ArtikelRepositoryImpl @Inject constructor(
     override suspend fun detail(id: Int): AppResult<Artikel> =
         when (val hasil = safeCall(TAG) { api.detail(id) }) {
             is AppResult.Ok -> hasil.data.data?.let {
-                Log.i(TAG, "Detail artikel dimuat: id=${it.id}")
+                KatalogLog.berhasil(TAG, "Detail artikel dimuat: id=${it.id} \"${it.judul}\"")
                 AppResult.Ok(it.toDomain())
             } ?: AppResult.Err(AppError.TIDAK_DITEMUKAN)
             is AppResult.Err -> hasil
         }
 
     private companion object {
-        const val TAG = "ArtikelRepository"
+        const val TAG = "Artikel"
     }
 }

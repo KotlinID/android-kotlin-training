@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.domain.model.Artikel
 import id.my.jvm.katalogkursus.domain.network.NetworkMonitor
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
+import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 
 /**
@@ -52,6 +54,7 @@ class ArtikelViewModel @Inject constructor(
         .debounce(DEBOUNCE_MS)
         .map { it.trim() }
         .distinctUntilChanged()
+        .onEach { q -> KatalogLog.mulai("Artikel", if (q.isEmpty()) "Tampilkan daftar artikel" else "Cari artikel q=\"$q\"") }
         .flatMapLatest { q -> repository.daftar(q.ifBlank { null }) }
         .cachedIn(viewModelScope)
 
