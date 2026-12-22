@@ -218,9 +218,37 @@ Semua request tetap lewat OkHttp sungguhan sehingga terlihat di Logcat (tag `OkH
 | Offline | matikan Wi-Fi & data seluler, lalu tarik untuk refresh |
 | 409 sudah terdaftar | daftar kursus yang sama dua kali dengan email yang sama |
 
-Untuk memakai backend sungguhan di laptop (port 8080), ubah `MOCK_API` flavor `dev` menjadi `false` di
-`app/build.gradle.kts`; emulator mengakses laptop lewat `http://10.0.2.2:8080/`. Flavor `prod` selalu
-memakai `https://api.contoh.id/v1/`.
+### Backend sungguhan (Ktor)
+
+Backend latihan dengan kontrak yang sama tersedia di repo terpisah
+[KotlinID/android-kotlin-training-api](https://github.com/KotlinID/android-kotlin-training-api)
+(Ktor, JWT HS256 sungguhan, refresh token dengan rotasi). Jalankan di laptop, lalu pasang aplikasi
+flavor `dev` yang mengarah ke backend tersebut — **tanpa mengedit file build**:
+
+```bash
+# Terminal 1: backend di http://localhost:8080
+git clone https://github.com/KotlinID/android-kotlin-training-api.git
+cd android-kotlin-training-api && ./gradlew run
+
+# Terminal 2: aplikasi ke backend (emulator melihat laptop sebagai 10.0.2.2)
+./gradlew installDevDebug -Pkatalog.mockApi=false
+
+# HP fisik via USB: teruskan port 8080 lalu pakai localhost
+adb reverse tcp:8080 tcp:8080
+./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=http://localhost:8080/
+```
+
+| Properti Gradle | Bawaan | Fungsi |
+|---|---|---|
+| `katalog.mockApi` | `true` | `true` = server tiruan di dalam aplikasi, `false` = backend di `katalog.baseUrl` |
+| `katalog.baseUrl` | `http://10.0.2.2:8080/` | Alamat backend untuk flavor `dev` (wajib diakhiri `/`) |
+
+Properti bisa juga ditulis di `~/.gradle/gradle.properties` agar tidak perlu diketik ulang, atau di
+Android Studio lewat **Settings › Build Tools › Gradle › Gradle properties**. Akun, kata kunci
+simulasi (`error500`, `timeout`), dan masa berlaku token (120 detik) sama dengan server tiruan; log
+setiap request tampil di terminal backend, mis. `401 Unauthorized: GET /artikel` →
+`200 OK: POST /auth/refresh` → `200 OK: GET /artikel`. Flavor `prod` selalu memakai
+`https://api.contoh.id/v1/`.
 
 ### Struktur package (branch `sesi-3`, yang baru/berubah)
 
@@ -274,6 +302,7 @@ ViewModel --> Repository (interface) <-- *RepositoryImpl --safeCall--> Retrofit 
 | Slide Sesi 3 di `docs/` | #29 |
 | README Sesi 3 | #30 |
 | PDF step-by-step Sesi 3 di `docs/` | #31 |
+| Properti `katalog.mockApi` / `katalog.baseUrl` untuk backend Ktor sungguhan | #32 |
 
 ## Menjalankan
 

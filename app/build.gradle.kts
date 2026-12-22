@@ -25,6 +25,14 @@ android {
     }
 
     // Satu codebase, dua environment. Build variant = flavor × build type (devDebug, prodRelease, ...).
+    // Flavor dev: server tiruan di dalam aplikasi (bawaan) atau backend Ktor sungguhan
+    // (github.com/KotlinID/android-kotlin-training-api), dipilih tanpa mengedit file ini:
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=http://localhost:8080/  (HP + adb reverse)
+    val mockApi = providers.gradleProperty("katalog.mockApi").orElse("true").get().toBoolean()
+    val devBaseUrl = providers.gradleProperty("katalog.baseUrl").orElse("http://10.0.2.2:8080/").get()
+    require(devBaseUrl.endsWith("/")) { "katalog.baseUrl harus diakhiri \"/\" (Retrofit)" }
+
     flavorDimensions += "env"
     productFlavors {
         create("dev") {
@@ -32,9 +40,9 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             // Backend lokal di laptop: dari emulator, localhost laptop = 10.0.2.2 (slide 17).
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/\"")
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
             // true = pakai server tiruan (MockWebServer) di dalam aplikasi; false = backend sungguhan di BASE_URL.
-            buildConfigField("boolean", "MOCK_API", "true")
+            buildConfigField("boolean", "MOCK_API", "$mockApi")
             buildConfigField("String", "ENV_LABEL", "\"DEV\"")
             resValue("string", "app_name", "Kursus DEV")
         }
