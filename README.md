@@ -23,6 +23,7 @@ git checkout sesi-3   # pindah ke hasil sesi lain
 | Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
 | Slide Sesi 3 — Networking & REST API | [`docs/sesi-3-networking-dan-rest-api.pptx`](docs/sesi-3-networking-dan-rest-api.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
+| Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
@@ -272,6 +273,7 @@ ViewModel --> Repository (interface) <-- *RepositoryImpl --safeCall--> Retrofit 
 | Unit test networking (MockWebServer, `TestPager`, ViewModel) | #28 |
 | Slide Sesi 3 di `docs/` | #29 |
 | README Sesi 3 | #30 |
+| PDF step-by-step Sesi 3 di `docs/` | #31 |
 
 ## Menjalankan
 
