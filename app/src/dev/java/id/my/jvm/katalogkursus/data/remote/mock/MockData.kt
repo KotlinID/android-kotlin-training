@@ -21,9 +21,23 @@ import java.time.temporal.ChronoUnit
 /** Data untuk server tiruan: 48 artikel (cukup untuk beberapa halaman) dan katalog kursus Sesi 2. */
 internal object MockData {
 
-    const val EMAIL = "peserta@contoh.id"
-    const val PASSWORD = "rahasia123"
-    const val NAMA = "Peserta Training"
+    /** Akun latihan; sama dengan data awal backend Ktor (Flyway V2 & V3). */
+    data class Akun(val id: Int, val nama: String, val email: String, val password: String)
+
+    private const val PASSWORD_YOPMAIL = "0nePiece2026!"
+
+    val akun: List<Akun> = listOf(
+        Akun(1, "Peserta Training", "peserta@contoh.id", "rahasia123"),
+        Akun(2, "Kenny", "kenny@yopmail.com", PASSWORD_YOPMAIL),
+        Akun(3, "Mawan", "mawan@yopmail.com", PASSWORD_YOPMAIL),
+        Akun(4, "Arafit", "arafit@yopmail.com", PASSWORD_YOPMAIL),
+        Akun(5, "Agil", "agil@yopmail.com", PASSWORD_YOPMAIL),
+        Akun(6, "Hendi", "hendi@yopmail.com", PASSWORD_YOPMAIL),
+    )
+
+    fun cariAkun(email: String): Akun? = akun.firstOrNull { it.email.equals(email.trim(), ignoreCase = true) }
+
+    fun akunById(id: Int): Akun? = akun.firstOrNull { it.id == id }
 
     private val topik = listOf(
         "Kotlin Coroutines" to "Kotlin",

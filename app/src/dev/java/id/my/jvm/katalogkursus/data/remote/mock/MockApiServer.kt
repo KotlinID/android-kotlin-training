@@ -49,7 +49,8 @@ import okio.ByteString.Companion.encodeUtf8
  * Request tetap lewat HTTP sungguhan ke 127.0.0.1, sehingga interceptor, Authenticator,
  * logging, dan Network Inspector bekerja persis seperti terhadap server asli.
  *
- * Akun: peserta@contoh.id / rahasia123. Access token berlaku [ACCESS_TTL_DETIK] detik
+ * Akun: peserta@contoh.id / rahasia123, serta kenny, mawan, arafit, agil, hendi @yopmail.com / 0nePiece2026!.
+ * Access token berlaku [ACCESS_TTL_DETIK] detik
  * agar refresh token otomatis bisa diamati.
  *
  * Simulasi skenario gagal (slide 88):
@@ -64,8 +65,10 @@ class MockApiServer @Inject constructor(
     private val cm = context.getSystemService<ConnectivityManager>()
 
     private val server = MockWebServer().apply { dispatcher = this@MockApiServer }
-    private val accessTokens = ConcurrentHashMap<String, Long>() // token → kedaluwarsa (epoch detik)
-    private val refreshTokens = ConcurrentHashMap.newKeySet<String>()
+    private data class Sesi(val akunId: Int, val kedaluwarsa: Long) // kedaluwarsa: epoch detik
+
+    private val accessTokens = ConcurrentHashMap<String, Sesi>()
+    private val refreshTokens = ConcurrentHashMap<String, Int>() // refresh token → id akun
     private val pendaftaran = ConcurrentHashMap.newKeySet<String>() // "kursusId|email"
 
     @Volatile
@@ -96,8 +99,10 @@ class MockApiServer @Inject constructor(
                 accessTokens.remove(token)
                 MockResponse().setResponseCode(204)
             }
-            method == "GET" && path == "/profil" -> terproteksi(request) {
-                ok(ProfilDto(id = 1, nama = MockData.NAMA, email = MockData.EMAIL))
+            method == "GET" && path == "/profil" -> terproteksi(request) { token ->
+                val akun = accessTokens[token]?.let { MockData.akunById(it.akunId) }
+                    ?: return@terproteksi error(401, "TOKEN_TIDAK_VALID", "Token tidak ada atau kedaluwarsa")
+                ok(ProfilDto(id = akun.id, nama = akun.nama, email = akun.email))
             }
             method == "GET" && path == "/artikel" -> terproteksi(request) { daftarArtikel(url) }
             method == "GET" && path.startsWith("/artikel/") -> terproteksi(request) {
@@ -115,18 +120,19 @@ class MockApiServer @Inject constructor(
     private fun login(body: String): MockResponse {
         val req = runCatching { NetworkJson.decodeFromString<LoginRequest>(body) }.getOrNull()
             ?: return error(400, "BAD_REQUEST", "Body tidak valid")
+        val akun = MockData.cariAkun(req.email)
         return when {
-            !req.email.equals(MockData.EMAIL, ignoreCase = true) ->
-                error(422, "VALIDASI", "Validasi gagal", mapOf("email" to "Email belum terdaftar"))
-            req.password != MockData.PASSWORD -> error(401, "KREDENSIAL_SALAH", "Email atau password salah")
-            else -> ok(terbitkanToken())
+            akun == null -> error(422, "VALIDASI", "Validasi gagal", mapOf("email" to "Email belum terdaftar"))
+            req.password != akun.password -> error(401, "KREDENSIAL_SALAH", "Email atau password salah")
+            else -> ok(terbitkanToken(akun))
         }
     }
 
     private fun refresh(body: String): MockResponse {
         val req = runCatching { NetworkJson.decodeFromString<RefreshRequest>(body) }.getOrNull()
-        return if (req != null && refreshTokens.remove(req.refreshToken)) {
-            ok(terbitkanToken()) // rotasi: refresh token lama tidak berlaku lagi
+        val akun = req?.let { refreshTokens.remove(it.refreshToken) }?.let(MockData::akunById)
+        return if (akun != null) {
+            ok(terbitkanToken(akun)) // rotasi: refresh token lama tidak berlaku lagi
         } else {
             error(401, "REFRESH_TIDAK_VALID", "Sesi berakhir, silakan login kembali")
         }
@@ -160,7 +166,7 @@ class MockApiServer @Inject constructor(
     /** Endpoint yang butuh `Authorization: Bearer <access token>` yang masih berlaku. */
     private inline fun terproteksi(request: RecordedRequest, blok: (String) -> MockResponse): MockResponse {
         val token = request.getHeader("Authorization")?.removePrefix("Bearer ")?.trim()
-        val exp = token?.let(accessTokens::get)
+        val exp = token?.let(accessTokens::get)?.kedaluwarsa
         return if (token == null || exp == null || exp < sekarang()) {
             error(401, "TOKEN_TIDAK_VALID", "Token tidak ada atau kedaluwarsa")
         } else {
@@ -168,22 +174,22 @@ class MockApiServer @Inject constructor(
         }
     }
 
-    private fun terbitkanToken(): TokenResponse {
+    private fun terbitkanToken(akun: MockData.Akun): TokenResponse {
         val iat = sekarang()
         val exp = iat + ACCESS_TTL_DETIK
-        val access = jwt(iat, exp)
+        val access = jwt(akun, iat, exp)
         val refresh = UUID.randomUUID().toString()
-        accessTokens[access] = exp
-        refreshTokens += refresh
+        accessTokens[access] = Sesi(akun.id, exp)
+        refreshTokens[refresh] = akun.id
         return TokenResponse(accessToken = access, refreshToken = refresh, expiresIn = ACCESS_TTL_DETIK)
     }
 
     /** Token berbentuk JWT header.payload.signature (Base64URL) — signature palsu, hanya untuk latihan. */
-    private fun jwt(iat: Long, exp: Long): String {
+    private fun jwt(akun: MockData.Akun, iat: Long, exp: Long): String {
         val header = """{"alg":"HS256","typ":"JWT"}"""
         val payload = buildJsonObject {
-            put("sub", "1")
-            put("name", MockData.NAMA)
+            put("sub", akun.id.toString())
+            put("name", akun.nama)
             put("role", "student")
             put("jti", UUID.randomUUID().toString())
             put("iat", iat)

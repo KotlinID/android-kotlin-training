@@ -210,6 +210,7 @@ Semua request tetap lewat OkHttp sungguhan sehingga terlihat di Logcat (tag `OkH
 | Skenario | Cara mencoba |
 |---|---|
 | Login sukses | `peserta@contoh.id` / `rahasia123` (ditampilkan sebagai petunjuk di layar Login) |
+| Akun latihan lain | `kenny`, `mawan`, `arafit`, `agil`, `hendi` `@yopmail.com` / `0nePiece2026!` — sama dengan backend Ktor |
 | 401 email/password salah | password lain |
 | 422 error per field | email lain, mis. `baru@contoh.id` |
 | Refresh token otomatis | access token tiruan kedaluwarsa setelah **120 detik**; buka Artikel/Profil setelahnya |
