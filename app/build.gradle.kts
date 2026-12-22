@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.room)
 }
 
 android {
@@ -75,12 +76,21 @@ android {
     testOptions {
         // android.util.Log di data layer mengembalikan nilai default saat unit test JVM.
         unitTests.isReturnDefaultValues = true
+        // Sesi 4: Robolectric (test DAO & migrasi Room di JVM) butuh resource & asset Android.
+        unitTests.isIncludeAndroidResources = true
     }
+    // Skema Room (schemas/*.json) dipakai MigrationTestHelper sebagai asset test (slide 43).
+    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
     buildFeatures {
         compose = true
         buildConfig = true
         resValues = true
     }
+}
+
+// Sesi 4: Room meng-export skema setiap versi database ke app/schemas (wajib di-commit, slide 44).
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -108,6 +118,12 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.androidx.paging.runtime)
     implementation(libs.androidx.paging.compose)
+    // Sesi 4: Local Database & Data Persistence
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.paging)
+    ksp(libs.androidx.room.compiler)
+    implementation(libs.androidx.datastore.preferences)
     // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
     "devImplementation"(libs.okhttp.mockwebserver)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
@@ -115,6 +131,9 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.androidx.paging.testing)
+    testImplementation(libs.androidx.room.testing)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
