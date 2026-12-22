@@ -6,7 +6,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import id.my.jvm.katalogkursus.data.repository.ArtikelRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.AuthRepositoryImpl
-import id.my.jvm.katalogkursus.data.repository.FakeKursusRepository
+import id.my.jvm.katalogkursus.data.repository.KursusRepositoryImpl
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
@@ -27,9 +27,10 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
 
+    /** Sesi 2: FakeKursusRepository → Sesi 3: data dari REST API. Hanya baris ini yang berubah. */
     @Binds
     @Singleton
-    abstract fun bindKursusRepository(impl: FakeKursusRepository): KursusRepository
+    abstract fun bindKursusRepository(impl: KursusRepositoryImpl): KursusRepository
 
     @Binds
     @Singleton

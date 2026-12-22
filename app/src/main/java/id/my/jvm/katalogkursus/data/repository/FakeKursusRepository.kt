@@ -27,8 +27,8 @@ import kotlinx.coroutines.sync.withLock
  */
 
 /**
- * Repository palsu berisi data dummy di memori. Akan diganti implementasi Retrofit (Sesi 3)
- * dan Room (Sesi 4) tanpa mengubah ViewModel.
+ * Repository palsu berisi data dummy di memori. Sejak Sesi 3 diganti KursusRepositoryImpl (Retrofit);
+ * tetap dipakai untuk unit test dan sebagai data server tiruan flavor dev.
  */
 class FakeKursusRepository(
     seed: List<Kursus>,
