@@ -14,6 +14,14 @@ cd android-kotlin-training
 git checkout sesi-2   # pindah ke hasil sesi lain
 ```
 
+### Materi
+
+| Materi | File |
+|---|---|
+| Slide Sesi 1 — Setup Kotlin & Jetpack Compose UI | [`docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx`](docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx) |
+
+Slide Sesi 2 dan PDF step-by-step Sesi 1 & 2 ada di branch [`sesi-2`](https://github.com/KotlinID/android-kotlin-training/tree/sesi-2/docs).
+
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
 Hasil praktik "Step-by-step: Aplikasi Katalog Kursus" (slide 105–107).
