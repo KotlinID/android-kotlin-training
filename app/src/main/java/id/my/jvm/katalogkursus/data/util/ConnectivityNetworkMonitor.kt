@@ -39,8 +39,9 @@ class ConnectivityNetworkMonitor @Inject constructor(
                 trySend(true)
             }
 
+            // Default network hilang. Bila ada jaringan lain yang menggantikan, onAvailable dipanggil lagi.
             override fun onLost(network: Network) {
-                trySend(cm.activeNetwork != null)
+                trySend(false)
             }
         }
         cm.registerDefaultNetworkCallback(callback)

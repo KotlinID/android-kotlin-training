@@ -1,6 +1,10 @@
 package id.my.jvm.katalogkursus.data.remote.mock
 
+import android.content.Context
+import android.net.ConnectivityManager
 import android.util.Log
+import androidx.core.content.getSystemService
+import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
 import id.my.jvm.katalogkursus.data.remote.dto.ApiResponse
 import id.my.jvm.katalogkursus.data.remote.dto.ErrorDto
@@ -26,6 +30,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import okio.ByteString.Companion.encodeUtf8
 
 /**
@@ -45,10 +50,18 @@ import okio.ByteString.Companion.encodeUtf8
  * logging, dan Network Inspector bekerja persis seperti terhadap server asli.
  *
  * Akun: peserta@contoh.id / rahasia123. Access token berlaku [ACCESS_TTL_DETIK] detik
- * agar refresh token otomatis bisa diamati. Cari "error500" untuk mensimulasikan server error.
+ * agar refresh token otomatis bisa diamati.
+ *
+ * Simulasi skenario gagal (slide 88):
+ * - Perangkat offline (Wi-Fi & data mati) → koneksi diputus seperti server tak terjangkau.
+ * - Cari "error500" → HTTP 500; cari "timeout" → respons lebih lama dari readTimeout OkHttp.
  */
 @Singleton
-class MockApiServer @Inject constructor() : Dispatcher() {
+class MockApiServer @Inject constructor(
+    @ApplicationContext context: Context,
+) : Dispatcher() {
+
+    private val cm = context.getSystemService<ConnectivityManager>()
 
     private val server = MockWebServer().apply { dispatcher = this@MockApiServer }
     private val accessTokens = ConcurrentHashMap<String, Long>() // token → kedaluwarsa (epoch detik)
@@ -71,6 +84,8 @@ class MockApiServer @Inject constructor() : Dispatcher() {
     }
 
     override fun dispatch(request: RecordedRequest): MockResponse {
+        // Server ini ada di loopback sehingga tetap terjangkau saat offline; tiru perilaku server asli.
+        if (cm?.activeNetwork == null) return MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)
         val url = request.requestUrl ?: return error(400, "BAD_REQUEST", "URL tidak valid")
         val path = url.encodedPath.trimEnd('/')
         val method = request.method.orEmpty()
@@ -120,6 +135,7 @@ class MockApiServer @Inject constructor() : Dispatcher() {
     private fun daftarArtikel(url: HttpUrl): MockResponse {
         val q = url.queryParameter("q")?.trim().orEmpty()
         if (q == "error500") return error(500, "SERVER_ERROR", "Simulasi server error")
+        if (q == "timeout") return ok(ApiResponse(data = emptyList<String>())).setBodyDelay(25, TimeUnit.SECONDS)
         val page = url.queryParameter("page")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
         val size = url.queryParameter("size")?.toIntOrNull()?.coerceIn(1, 50) ?: 10
         val hasil = MockData.artikel.filter {

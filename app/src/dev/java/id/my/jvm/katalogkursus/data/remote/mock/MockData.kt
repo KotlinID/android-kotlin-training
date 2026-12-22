@@ -62,7 +62,7 @@ internal object MockData {
                 isi = isi(topik[t].first),
                 kategori = kategori,
                 penulis = PenulisDto(nama = penulis[(f + t) % penulis.size]),
-                tags = listOf(kategori.lowercase(), "android"),
+                tags = listOf(kategori.lowercase(), "android").distinct(),
                 publishedAt = terbaru.minus(i.toLong() * 19, ChronoUnit.HOURS).toString(),
             )
         }

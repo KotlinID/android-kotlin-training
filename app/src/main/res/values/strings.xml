@@ -89,4 +89,18 @@
     <string name="dialog_keluar_judul">Keluar dari akun?</string>
     <string name="dialog_keluar_isi">Anda perlu login kembali untuk melihat kursus dan artikel.</string>
     <string name="dialog_keluar_batal">Batal</string>
+
+    <!-- Artikel (Sesi 3) -->
+    <string name="tab_artikel">Artikel</string>
+    <string name="judul_artikel">Artikel</string>
+    <string name="label_cari_artikel">Cari artikel</string>
+    <string name="cd_hapus_cari">Hapus pencarian</string>
+    <string name="artikel_kosong">Belum ada artikel</string>
+    <string name="artikel_tidak_ditemukan">Tidak ada artikel untuk \"%1$s\"</string>
+    <string name="info_artikel">%1$s · %2$s</string>
+    <string name="judul_detail_artikel">Detail Artikel</string>
+    <string name="tombol_coba_lagi">Coba lagi</string>
+    <string name="gagal_muat_halaman">Gagal memuat halaman berikutnya</string>
+    <string name="refresh_gagal">Gagal memperbarui: %1$s</string>
+    <string name="banner_offline">Anda sedang offline. Menampilkan data terakhir.</string>
 </resources>

@@ -1,6 +1,9 @@
 package id.my.jvm.katalogkursus.util
 
 import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -19,3 +22,12 @@ private val rupiah: NumberFormat = NumberFormat.getCurrencyInstance(Locale.forLa
 }
 
 fun Long.toRupiah(): String = rupiah.format(this)
+
+private val tanggalWaktu: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID"))
+
+/**
+ * Waktu dari API (UTC) → zona pengguna hanya saat ditampilkan (slide 27).
+ * `Instant.parse("2026-12-14T09:30:00Z").keTanggalLokal()` → "14 Des 2026, 16:30" di WIB.
+ */
+fun Instant.keTanggalLokal(zona: ZoneId = ZoneId.systemDefault()): String = atZone(zona).format(tanggalWaktu)

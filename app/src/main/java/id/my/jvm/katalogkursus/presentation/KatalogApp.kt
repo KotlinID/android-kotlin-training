@@ -29,12 +29,16 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.presentation.artikel.ArtikelRoute
+import id.my.jvm.katalogkursus.presentation.artikel.DetailArtikelRoute
 import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
 import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
 import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
 import id.my.jvm.katalogkursus.presentation.login.LoginRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.Detail
+import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import id.my.jvm.katalogkursus.presentation.navigation.Login
 import id.my.jvm.katalogkursus.presentation.navigation.Profil
@@ -55,6 +59,7 @@ import kotlinx.coroutines.launch
 /** Tujuan utama di bottom bar. */
 private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     BERANDA(Beranda, R.string.tab_beranda, R.drawable.ic_home),
+    ARTIKEL(DaftarArtikel, R.string.tab_artikel, R.drawable.ic_article),
     PROFIL(Profil, R.string.tab_profil, R.drawable.ic_person),
 }
 
@@ -150,6 +155,12 @@ fun KatalogApp(
                     },
                     onKembali = nav::navigateUp,
                 )
+            }
+            composable<DaftarArtikel> {
+                ArtikelRoute(onBukaArtikel = { id -> nav.navigate(DetailArtikel(id)) })
+            }
+            composable<DetailArtikel> {
+                DetailArtikelRoute(onKembali = nav::navigateUp)
             }
             composable<Profil> {
                 ProfilRoute(
