@@ -14,8 +14,13 @@ cd android-kotlin-training
 git checkout sesi-2   # pindah ke hasil sesi lain
 ```
 
-Panduan langkah demi langkah kedua sesi (kode kunci, screenshot, troubleshooting) tersedia dalam PDF:
-[`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf).
+### Materi
+
+| Materi | File |
+|---|---|
+| Slide Sesi 1 — Setup Kotlin & Jetpack Compose UI | [`docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx`](docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx) |
+| Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
+| Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
@@ -138,6 +143,7 @@ UI (Screen) --event--> ViewModel --> UseCase --> Repository (interface) <-- Fake
 | Lint: `LocalResources` menggantikan `LocalContext` untuk `getString` | #16 |
 | PDF step-by-step di `docs/` | #17 |
 | README Sesi 2 | #18 |
+| Slide Sesi 1 & 2 di `docs/`, tautan di README | #19, #20, #21 |
 
 ## Menjalankan
 
