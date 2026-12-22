@@ -7,11 +7,12 @@ dibangun bertahap per sesi dengan Kotlin dan Jetpack Compose.
 |---|---|
 | `main` / `sesi-1` | Sesi 1 — Setup Kotlin & Jetpack Compose UI |
 | `sesi-2` | Sesi 2 — State Management, Navigation & Android Architecture |
+| `sesi-3` | Sesi 3 — Networking & REST API |
 
 ```bash
 git clone https://github.com/KotlinID/android-kotlin-training.git
 cd android-kotlin-training
-git checkout sesi-2   # pindah ke hasil sesi lain
+git checkout sesi-3   # pindah ke hasil sesi lain
 ```
 
 ### Materi
@@ -20,6 +21,7 @@ git checkout sesi-2   # pindah ke hasil sesi lain
 |---|---|
 | Slide Sesi 1 — Setup Kotlin & Jetpack Compose UI | [`docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx`](docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx) |
 | Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
+| Slide Sesi 3 — Networking & REST API | [`docs/sesi-3-networking-dan-rest-api.pptx`](docs/sesi-3-networking-dan-rest-api.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
@@ -145,6 +147,132 @@ UI (Screen) --event--> ViewModel --> UseCase --> Repository (interface) <-- Fake
 | README Sesi 2 | #18 |
 | Slide Sesi 1 & 2 di `docs/`, tautan di README | #19, #20, #21 |
 
+## Sesi 3 — Networking & REST API
+
+Data aplikasi kini diambil dari REST API dengan Retrofit + OkHttp + kotlinx.serialization, lengkap dengan
+login JWT, refresh token otomatis, penanganan error yang ramah, dan pagination. Branch `sesi-3` dicabang
+dari `sesi-2`. Sesuai slide 97: **ViewModel & UI Sesi 2 dipakai ulang** — `FakeKursusRepository` diganti
+`KursusRepositoryImpl` hanya dengan mengubah satu `@Binds` di `di/RepositoryModule.kt`.
+
+### Fitur & konsep
+
+- **Retrofit + kotlinx.serialization**: interface `AuthApi`, `ArtikelApi`, `KursusApi` dengan fungsi
+  `suspend`; DTO terpisah dari model domain (mapper di `data/remote/mapper`), `@SerialName` untuk field
+  snake_case, `Json { ignoreUnknownKeys; coerceInputValues; explicitNulls = false }`.
+- **OkHttp**: timeout, cache 20 MB, interceptor berurutan **Header → Auth → Logging**. Logging aktif hanya
+  di build debug dan menyamarkan header `Authorization` serta `access_token`/`refresh_token`/`password`.
+- **JWT**: `AuthInterceptor` menyisipkan `Bearer` (kecuali `/auth/login` & `/auth/refresh`);
+  `TokenAuthenticator` menangani 401 → `POST /auth/refresh` (sekali, dijaga `Mutex`) → request diulang.
+  Refresh gagal → token dihapus, `SesiManager` memberi tahu, aplikasi kembali ke **Login** + Snackbar.
+  Refresh memakai client `@TanpaAuth` agar tidak berputar-putar.
+- **Error handling**: `safeCall {}` memetakan exception ke `AppResult.Err(AppError)` — `IOException` →
+  jaringan, `SocketTimeoutException` → timeout, `HttpException` per kode (401/403/404/409/422/5xx),
+  `SerializationException` → parsing — dan **tidak menelan** `CancellationException`. Body 422 dibaca
+  sebagai `ErrorDto` sehingga pesan per field tampil di bawah input (mis. "Email belum terdaftar").
+  Pesan ke pengguna lewat `AppError.pesanRes()` / `UiText`.
+- **Login & sesi**: layar Login (validasi, toggle password, loading di tombol), start destination Login atau
+  Beranda sesuai sesi, profil dari `GET /profil`, tombol **Keluar** dengan dialog konfirmasi.
+- **Artikel (Paging 3)**: `ArtikelPagingSource` (`page`/`size`, `meta.total_pages`), `cachedIn(viewModelScope)`,
+  pencarian dengan `debounce(400)` + `distinctUntilChanged` + `flatMapLatest` (query di `SavedStateHandle`),
+  skeleton shimmer saat memuat awal, `PullToRefreshBox`, error layar penuh dengan **Coba lagi**,
+  error di ujung daftar dengan `retry()`, dan layar detail artikel.
+- **Offline**: `NetworkMonitor` (`ConnectivityManager` → `callbackFlow`) menampilkan banner offline dan
+  memuat ulang daftar otomatis saat koneksi kembali; data lama tetap tampil saat refresh gagal.
+- **Kursus dari API**: katalog dimuat sekali (`Mutex`) dan di-cache di memori, `retryWhen` dengan
+  exponential backoff untuk error jaringan; pendaftaran `POST /kursus/{id}/pendaftaran`
+  (409 → "Email ini sudah terdaftar").
+- **Keamanan**: HTTPS di `prod`; cleartext hanya diizinkan di flavor `dev` untuk `10.0.2.2`/`localhost`
+  (`src/dev/res/xml/network_security_config.xml`). Token disimpan di memori (Sesi 4: DataStore terenkripsi).
+- **Unit test**: `safeCall` & redaksi log, `AuthInterceptor` + `TokenAuthenticator` dengan **MockWebServer**,
+  `ArtikelPagingSource` dengan `TestPager`, `KursusRepositoryImpl`, dan `LoginViewModel` dengan fake repository.
+
+### Endpoint (slide 98)
+
+| Method | Path | Auth | Keterangan |
+|---|---|---|---|
+| POST | `/auth/login` | – | `{email, password}` → `{access_token, refresh_token}` |
+| POST | `/auth/refresh` | – | `{refresh_token}` → token baru |
+| POST | `/auth/logout` | Bearer | 204 |
+| GET | `/profil` | Bearer | profil pengguna |
+| GET | `/artikel?page=&size=&q=` | Bearer | `{data, meta: {page, total_pages, total}}` |
+| GET | `/artikel/{id}` | Bearer | detail artikel |
+| GET | `/kursus` | – | katalog kursus |
+| POST | `/kursus/{id}/pendaftaran` | – | 201, 404, 409 |
+
+### Server tiruan (flavor `dev`)
+
+Agar bisa dicoba tanpa backend, flavor `dev` menjalankan **MockWebServer di dalam aplikasi**
+(`src/dev/.../data/remote/mock`) dan Retrofit diarahkan ke sana (`BuildConfig.MOCK_API = true`).
+Semua request tetap lewat OkHttp sungguhan sehingga terlihat di Logcat (tag `OkHttp`) dan
+**App Inspection › Network Inspector**.
+
+| Skenario | Cara mencoba |
+|---|---|
+| Login sukses | `peserta@contoh.id` / `rahasia123` (ditampilkan sebagai petunjuk di layar Login) |
+| 401 email/password salah | password lain |
+| 422 error per field | email lain, mis. `baru@contoh.id` |
+| Refresh token otomatis | access token tiruan kedaluwarsa setelah **120 detik**; buka Artikel/Profil setelahnya |
+| 500 server error | cari artikel `error500` |
+| Timeout | cari artikel `timeout` (respons ditahan 25 detik) |
+| Offline | matikan Wi-Fi & data seluler, lalu tarik untuk refresh |
+| 409 sudah terdaftar | daftar kursus yang sama dua kali dengan email yang sama |
+
+Untuk memakai backend sungguhan di laptop (port 8080), ubah `MOCK_API` flavor `dev` menjadi `false` di
+`app/build.gradle.kts`; emulator mengakses laptop lewat `http://10.0.2.2:8080/`. Flavor `prod` selalu
+memakai `https://api.contoh.id/v1/`.
+
+### Struktur package (branch `sesi-3`, yang baru/berubah)
+
+```
+id.my.jvm.katalogkursus
+├── domain/
+│   ├── model/                   // + Artikel, Profil; AppResult.Err(error, fields), AppException
+│   ├── repository/              // + AuthRepository, ArtikelRepository
+│   ├── network/NetworkMonitor.kt
+│   └── validation/ValidasiLogin.kt
+├── data/
+│   ├── remote/
+│   │   ├── api/                 // AuthApi, RefreshApi, ArtikelApi, KursusApi
+│   │   ├── dto/                 // ApiResponse<T>, Meta, ErrorDto, AuthDto, ArtikelDto, KursusDto
+│   │   ├── interceptor/         // HeaderInterceptor, AuthInterceptor, TokenAuthenticator, Logging
+│   │   ├── mapper/              // Dto -> domain
+│   │   ├── paging/              // ArtikelPagingSource
+│   │   └── NetworkJson.kt
+│   ├── auth/                    // TokenStore, SesiManager
+│   ├── repository/              // KursusRepositoryImpl, AuthRepositoryImpl, ArtikelRepositoryImpl
+│   └── util/                    // safeCall, ConnectivityNetworkMonitor
+├── di/                          // NetworkModule, AuthModule, MonitorModule, Qualifiers,
+│                                // RepositoryModule (@Binds Fake -> Impl)
+└── presentation/
+    ├── login/                   // LoginRoute/Screen, LoginViewModel
+    ├── artikel/                 // ArtikelRoute/Screen, ArtikelViewModel, DetailArtikel*
+    ├── profil/                  // + profil dari API, tombol Keluar
+    └── components/              // PesanError, UiText, StatusKomponen (shimmer, banner offline, error)
+
+src/dev/  di/BaseUrlModule.kt (server tiruan), data/remote/mock/, res/xml/network_security_config.xml
+src/prod/ di/BaseUrlModule.kt (BuildConfig.BASE_URL)
+```
+
+```
+ViewModel --> Repository (interface) <-- *RepositoryImpl --safeCall--> Retrofit Api
+                                                                          |
+                         OkHttp: Header -> Auth -> Logging  +  TokenAuthenticator (401 -> refresh)
+```
+
+### Langkah praktik → commit
+
+| Langkah | Issue |
+|---|---|
+| Dependency Retrofit, OkHttp, Paging 3, desugaring, izin INTERNET, network security config | #22 |
+| `AppError`, `safeCall`, `ErrorDto`, `NetworkMonitor`, pesan error ramah | #23 |
+| `NetworkModule` (Retrofit, interceptor, `TokenAuthenticator`) & server tiruan flavor `dev` | #24 |
+| Login JWT, logout, profil dari API, redirect saat sesi berakhir | #25 |
+| Daftar artikel Paging 3, pencarian debounce, skeleton, pull-to-refresh, banner offline, detail | #26 |
+| `KursusRepositoryImpl` menggantikan `FakeKursusRepository` lewat binding Hilt | #27 |
+| Unit test networking (MockWebServer, `TestPager`, ViewModel) | #28 |
+| Slide Sesi 3 di `docs/` | #29 |
+| README Sesi 3 | #30 |
+
 ## Menjalankan
 
 Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 37.
@@ -154,6 +282,7 @@ Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 3
 ./gradlew assembleDevDebug                               # hanya flavor dev
 ./gradlew lintDevDebug lintProdDebug                     # lint per flavor
 ./gradlew testDevDebugUnitTest testProdDebugUnitTest     # unit test
+./gradlew assembleProdRelease                            # build release (R8)
 ```
 
 > Di branch `sesi-1` belum ada flavor: pakai `./gradlew assembleDebug` dan `./gradlew lintDebug`.
@@ -162,6 +291,9 @@ Atau buka folder ini di Android Studio, tunggu Gradle sync, pilih build variant 
 di panel **Build Variants**, lalu **Run** ke emulator/HP.
 Cek mode gelap (Settings › Display › Dark theme) dan putar layar ke landscape untuk melihat
 layout list-detail.
+
+Mulai `sesi-3`, jalankan flavor `devDebug` lalu login dengan akun latihan `peserta@contoh.id` /
+`rahasia123`. Lihat request di Logcat (filter `OkHttp`) atau **App Inspection › Network Inspector**.
 
 ## Lisensi
 
