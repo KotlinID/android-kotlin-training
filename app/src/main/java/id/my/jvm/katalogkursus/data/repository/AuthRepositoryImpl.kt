@@ -1,0 +1,55 @@
+package id.my.jvm.katalogkursus.data.repository
+
+import id.my.jvm.katalogkursus.data.auth.SesiManager
+import id.my.jvm.katalogkursus.data.auth.Token
+import id.my.jvm.katalogkursus.data.auth.TokenStore
+import id.my.jvm.katalogkursus.data.remote.api.AuthApi
+import id.my.jvm.katalogkursus.data.remote.dto.LoginRequest
+import id.my.jvm.katalogkursus.data.util.safeCall
+import id.my.jvm.katalogkursus.domain.model.AppResult
+import id.my.jvm.katalogkursus.domain.model.Profil
+import id.my.jvm.katalogkursus.domain.model.map
+import id.my.jvm.katalogkursus.domain.repository.AuthRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * Created by IntelliJ IDEA.
+ * Project : android-kotlin-training
+ * User: hendisantika
+ * Email: hendisantika@gmail.com
+ * Telegram : @hendisantika34
+ * Link : s.id/hendisantika
+ * Date: 23/12/26
+ * Time: 03.18
+ */
+
+@Singleton
+class AuthRepositoryImpl @Inject constructor(
+    private val api: AuthApi,
+    private val tokenStore: TokenStore,
+    sesiManager: SesiManager,
+) : AuthRepository {
+
+    override val sudahLogin: Flow<Boolean> = tokenStore.sudahLogin
+    override val sesiBerakhir: Flow<Unit> = sesiManager.kedaluwarsa
+
+    override fun sudahLoginSekarang(): Boolean = tokenStore.accessToken() != null
+
+    override suspend fun login(email: String, password: String): AppResult<Unit> =
+        safeCall(TAG) { api.login(LoginRequest(email.trim(), password)) }
+            .map { tokenStore.simpan(Token(it.accessToken, it.refreshToken)) }
+
+    override suspend fun logout() {
+        safeCall(TAG) { api.logout() } // boleh gagal: mencabut refresh token di server bila bisa
+        tokenStore.hapus()
+    }
+
+    override suspend fun profil(): AppResult<Profil> =
+        safeCall(TAG) { api.profil() }.map { Profil(id = it.id, nama = it.nama, email = it.email) }
+
+    private companion object {
+        const val TAG = "AuthRepository"
+    }
+}

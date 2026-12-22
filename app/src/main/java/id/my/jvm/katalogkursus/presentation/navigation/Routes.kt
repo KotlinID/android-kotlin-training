@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
 // Route type-safe (Navigation 2.8+): argumen dicek compiler, bukan string "detail/{id}".
 
 @Serializable
+object Login
+
+@Serializable
 object Beranda
 
 @Serializable

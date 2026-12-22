@@ -13,6 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -20,8 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,9 +32,11 @@ import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
 import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
 import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
+import id.my.jvm.katalogkursus.presentation.login.LoginRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
 import id.my.jvm.katalogkursus.presentation.navigation.Detail
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
+import id.my.jvm.katalogkursus.presentation.navigation.Login
 import id.my.jvm.katalogkursus.presentation.navigation.Profil
 import id.my.jvm.katalogkursus.presentation.profil.ProfilRoute
 import kotlinx.coroutines.launch
@@ -59,10 +62,22 @@ private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:D
 fun KatalogApp(
     modifier: Modifier = Modifier,
     nav: NavHostController = rememberNavController(),
+    appViewModel: KatalogAppViewModel = hiltViewModel(),
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
+
+    // Belum login → mulai dari Login. Dihitung sekali agar graph tidak dibuat ulang saat status berubah.
+    val startDestination: Any = remember { if (appViewModel.sudahLoginAwal) Beranda else Login }
+
+    // Refresh token gagal (slide 59): satu Snackbar + kembali ke Login dengan back stack dibersihkan.
+    LaunchedEffect(Unit) {
+        appViewModel.sesiBerakhir.collect {
+            nav.navigate(Login) { popUpTo(nav.graph.id) { inclusive = true } }
+            snackbar.showSnackbar(resources.getString(R.string.sesi_berakhir))
+        }
+    }
 
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -81,7 +96,8 @@ fun KatalogApp(
                             selected = destination?.hasRoute(tab.route::class) == true,
                             onClick = {
                                 nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                                    // Beranda selalu menjadi dasar back stack setelah login.
+                                    popUpTo<Beranda> { saveState = true }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -96,11 +112,20 @@ fun KatalogApp(
     ) { innerPadding ->
         NavHost(
             navController = nav,
-            startDestination = Beranda,
+            startDestination = startDestination,
             modifier = Modifier
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
+            composable<Login> {
+                LoginRoute(
+                    onBerhasil = {
+                        nav.navigate(Beranda) {
+                            popUpTo<Login> { inclusive = true } // tombol Back tidak kembali ke Login
+                        }
+                    },
+                )
+            }
             composable<Beranda> {
                 BerandaRoute(
                     onBukaDetail = { id -> nav.navigate(Detail(id)) },
@@ -127,7 +152,10 @@ fun KatalogApp(
                 )
             }
             composable<Profil> {
-                ProfilRoute(onKlikKursus = { id -> nav.navigate(Detail(id)) })
+                ProfilRoute(
+                    onKlikKursus = { id -> nav.navigate(Detail(id)) },
+                    onKeluar = { nav.navigate(Login) { popUpTo(nav.graph.id) { inclusive = true } } },
+                )
             }
         }
     }

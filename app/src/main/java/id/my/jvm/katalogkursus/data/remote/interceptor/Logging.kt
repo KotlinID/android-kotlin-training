@@ -15,12 +15,12 @@ import okhttp3.logging.HttpLoggingInterceptor
  * Time: 03.20
  */
 
-/** Nilai token di body JSON, mis. `"access_token":"eyJ..."`. */
-private val TOKEN_DI_BODY = Regex("(\"(?:access_token|refresh_token)\"\\s*:\\s*\")[^\"]+")
+/** Nilai rahasia di body JSON (token & password), mis. `"access_token":"eyJ..."`. */
+private val TOKEN_DI_BODY = Regex("(\"(?:access_token|refresh_token|password)\"\\s*:\\s*\")[^\"]+")
 
 /**
  * Logging HTTP ke Logcat (tag `OkHttp`) hanya di build debug (slide 46).
- * Header Authorization dan token di body diganti ██ agar tidak pernah tercetak.
+ * Header Authorization serta token & password di body diganti ██ agar tidak pernah tercetak.
  */
 fun loggingInterceptor(): HttpLoggingInterceptor =
     HttpLoggingInterceptor { pesan -> Log.d("OkHttp", redaksiToken(pesan)) }.apply {

@@ -70,4 +70,23 @@
     <string name="error_data_tidak_valid">Periksa kembali isian Anda</string>
     <string name="error_server">Server sedang bermasalah, coba beberapa saat lagi</string>
     <string name="error_parsing">Data dari server tidak dapat dibaca</string>
+
+    <!-- Login (Sesi 3) -->
+    <string name="judul_login">Masuk</string>
+    <string name="subjudul_login">Masuk untuk melanjutkan belajar</string>
+    <string name="label_password">Password</string>
+    <string name="tombol_masuk">Masuk</string>
+    <string name="login_gagal">Email atau password salah</string>
+    <string name="error_email_wajib">Email wajib diisi</string>
+    <string name="error_password_min">Password minimal 8 karakter</string>
+    <string name="cd_tampilkan_password">Tampilkan password</string>
+    <string name="cd_sembunyikan_password">Sembunyikan password</string>
+    <string name="info_akun_latihan">Akun latihan: peserta@contoh.id / rahasia123</string>
+    <string name="sesi_berakhir">Sesi berakhir, silakan login kembali</string>
+
+    <!-- Profil & logout (Sesi 3) -->
+    <string name="tombol_keluar">Keluar</string>
+    <string name="dialog_keluar_judul">Keluar dari akun?</string>
+    <string name="dialog_keluar_isi">Anda perlu login kembali untuk melihat kursus dan artikel.</string>
+    <string name="dialog_keluar_batal">Batal</string>
 </resources>

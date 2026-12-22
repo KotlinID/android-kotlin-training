@@ -4,7 +4,9 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import id.my.jvm.katalogkursus.data.repository.AuthRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.FakeKursusRepository
+import id.my.jvm.katalogkursus.domain.repository.AuthRepository
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import javax.inject.Singleton
 
@@ -26,4 +28,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindKursusRepository(impl: FakeKursusRepository): KursusRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAuthRepository(impl: AuthRepositoryImpl): AuthRepository
 }
