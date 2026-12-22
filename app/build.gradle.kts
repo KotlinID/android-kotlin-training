@@ -31,13 +31,17 @@ android {
             dimension = "env"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            buildConfigField("String", "BASE_URL", "\"https://dev-api.contoh.id/v1/\"")
+            // Backend lokal di laptop: dari emulator, localhost laptop = 10.0.2.2 (slide 17).
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/\"")
+            // true = pakai server tiruan (MockWebServer) di dalam aplikasi; false = backend sungguhan di BASE_URL.
+            buildConfigField("boolean", "MOCK_API", "true")
             buildConfigField("String", "ENV_LABEL", "\"DEV\"")
             resValue("string", "app_name", "Kursus DEV")
         }
         create("prod") {
             dimension = "env"
             buildConfigField("String", "BASE_URL", "\"https://api.contoh.id/v1/\"")
+            buildConfigField("boolean", "MOCK_API", "false")
             buildConfigField("String", "ENV_LABEL", "\"\"")
             resValue("string", "app_name", "Katalog Kursus")
         }
@@ -54,6 +58,12 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        // java.time (Instant, DateTimeFormatter) untuk minSdk < 26 (slide 27).
+        isCoreLibraryDesugaringEnabled = true
+    }
+    testOptions {
+        // android.util.Log di data layer mengembalikan nilai default saat unit test JVM.
+        unitTests.isReturnDefaultValues = true
     }
     buildFeatures {
         compose = true
@@ -80,8 +90,20 @@ dependencies {
     // Hilt 2.61 membawa kotlin-metadata-jvm lama; samakan dengan versi Kotlin agar metadata 2.5 terbaca.
     ksp(libs.kotlin.metadata.jvm)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    // Sesi 3: Networking & REST API
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging)
+    implementation(libs.androidx.paging.runtime)
+    implementation(libs.androidx.paging.compose)
+    // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
+    "devImplementation"(libs.okhttp.mockwebserver)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.paging.testing)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

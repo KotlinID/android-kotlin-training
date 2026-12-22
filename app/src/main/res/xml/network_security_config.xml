@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Prod: hanya HTTPS. Flavor dev menimpa file ini (src/dev/res/xml) untuk server lokal. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>
