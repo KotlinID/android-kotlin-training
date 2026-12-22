@@ -5,13 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
-import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.domain.model.AppError
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pendaftaran
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.domain.usecase.DaftarKursusUseCase
 import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran
+import id.my.jvm.katalogkursus.presentation.components.pesanRes
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -85,7 +84,7 @@ class FormViewModel @Inject constructor(
             status.update {
                 when (hasil) {
                     is AppResult.Ok -> it.copy(mengirim = false, terdaftar = true)
-                    is AppResult.Err -> it.copy(mengirim = false, pesanError = hasil.error.toPesan())
+                    is AppResult.Err -> it.copy(mengirim = false, pesanError = hasil.error.pesanRes())
                 }
             }
         }
@@ -98,12 +97,6 @@ class FormViewModel @Inject constructor(
 
     fun onErrorDitampilkan() {
         status.update { it.copy(pesanError = null) }
-    }
-
-    private fun AppError.toPesan(): Int = when (this) {
-        AppError.SUDAH_TERDAFTAR -> R.string.error_sudah_terdaftar
-        AppError.JARINGAN -> R.string.error_jaringan
-        else -> R.string.error_umum
     }
 
     companion object {

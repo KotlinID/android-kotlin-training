@@ -61,4 +61,13 @@
     <string name="error_sudah_terdaftar">Email ini sudah terdaftar di kursus tersebut</string>
     <string name="error_jaringan">Periksa koneksi internet Anda</string>
     <string name="error_umum">Terjadi kesalahan, silakan coba lagi</string>
+
+    <!-- Error jaringan & API (Sesi 3, slide 83) -->
+    <string name="error_timeout">Koneksi lambat, permintaan terlalu lama</string>
+    <string name="error_tidak_berwenang">Sesi Anda berakhir, silakan login kembali</string>
+    <string name="error_akses_ditolak">Anda tidak memiliki akses ke fitur ini</string>
+    <string name="error_tidak_ditemukan">Data tidak ditemukan atau sudah dihapus</string>
+    <string name="error_data_tidak_valid">Periksa kembali isian Anda</string>
+    <string name="error_server">Server sedang bermasalah, coba beberapa saat lagi</string>
+    <string name="error_parsing">Data dari server tidak dapat dibaca</string>
 </resources>
