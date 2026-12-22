@@ -325,7 +325,8 @@ Cek mode gelap (Settings › Display › Dark theme) dan putar layar ke landscap
 layout list-detail.
 
 Mulai `sesi-3`, jalankan flavor `devDebug` lalu login dengan akun latihan `peserta@contoh.id` /
-`rahasia123`. Lihat request di Logcat (filter `OkHttp`) atau **App Inspection › Network Inspector**.
+`rahasia123`. Lihat aksi aplikasi di Logcat dengan filter `package:mine tag:KatalogKursus` (▶ mulai, ✓ berhasil, ✗ gagal),
+detail request dengan filter `tag:OkHttp`, atau **App Inspection › Network Inspector**.
 
 ## Lisensi
 
