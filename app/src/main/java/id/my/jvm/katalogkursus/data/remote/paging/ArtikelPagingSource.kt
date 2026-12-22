@@ -1,5 +1,6 @@
 package id.my.jvm.katalogkursus.data.remote.paging
 
+import android.util.Log
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import id.my.jvm.katalogkursus.data.remote.api.ArtikelApi
@@ -37,18 +38,26 @@ class ArtikelPagingSource(
             // Ukuran tetap PAGE_SIZE (bukan params.loadSize) agar nomor halaman tidak bergeser.
             val respons = api.daftar(page = page, size = PAGE_SIZE, q = query)
             val totalPages = respons.meta?.totalPages ?: page
+            val data = respons.data.orEmpty().map { it.toDomain() }
+            Log.i(TAG, "Artikel halaman $page/$totalPages dimuat: ${data.size} item${query?.let { ", q=\"$it\"" }.orEmpty()}")
             LoadResult.Page(
-                data = respons.data.orEmpty().map { it.toDomain() },
+                data = data,
                 prevKey = if (page == HALAMAN_PERTAMA) null else page - 1,
                 nextKey = if (page >= totalPages) null else page + 1,
             )
         } catch (e: IOException) {
-            LoadResult.Error(AppException(e.toAppError()))
+            gagal(page, e)
         } catch (e: HttpException) {
-            LoadResult.Error(AppException(e.toAppError()))
+            gagal(page, e)
         } catch (e: SerializationException) {
-            LoadResult.Error(AppException(e.toAppError()))
+            gagal(page, e)
         }
+    }
+
+    private fun gagal(page: Int, e: Exception): LoadResult<Int, Artikel> {
+        val error = e.toAppError()
+        Log.w(TAG, "Gagal memuat artikel halaman $page: $error", e)
+        return LoadResult.Error(AppException(error))
     }
 
     /** Halaman yang dimuat ulang saat refresh: halaman terdekat dengan posisi scroll terakhir. */
@@ -59,6 +68,7 @@ class ArtikelPagingSource(
         }
 
     companion object {
+        private const val TAG = "ArtikelPagingSource"
         const val HALAMAN_PERTAMA = 1
         const val PAGE_SIZE = 10
     }

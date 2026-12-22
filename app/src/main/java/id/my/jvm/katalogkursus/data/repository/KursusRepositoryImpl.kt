@@ -75,11 +75,19 @@ class KursusRepositoryImpl @Inject constructor(
 
     override suspend fun daftar(pendaftaran: Pendaftaran): AppResult<Unit> =
         safeCall(TAG) { api.daftarPeserta(pendaftaran.kursusId, pendaftaran.toRequest()) }
+            .also { hasil ->
+                // Nama & email tidak dicatat: data pribadi tidak boleh masuk Logcat.
+                if (hasil is AppResult.Ok) {
+                    Log.i(TAG, "Pendaftaran berhasil: kursus id=${pendaftaran.kursusId}, level=${pendaftaran.level}")
+                }
+            }
 
     /** Mutex: beberapa layar yang berlangganan bersamaan tidak memicu request ganda. */
     private suspend fun muatBilaPerlu() = mutex.withLock {
         if (kursus.value == null) {
-            kursus.value = api.daftar().data.orEmpty().map { it.toDomain() }
+            val hasil = api.daftar().data.orEmpty().map { it.toDomain() }
+            Log.i(TAG, "Katalog dimuat: ${hasil.size} kursus")
+            kursus.value = hasil
         }
     }
 

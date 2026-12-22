@@ -1,5 +1,6 @@
 package id.my.jvm.katalogkursus.data.repository
 
+import android.util.Log
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -42,7 +43,10 @@ class ArtikelRepositoryImpl @Inject constructor(
 
     override suspend fun detail(id: Int): AppResult<Artikel> =
         when (val hasil = safeCall(TAG) { api.detail(id) }) {
-            is AppResult.Ok -> hasil.data.data?.let { AppResult.Ok(it.toDomain()) } ?: AppResult.Err(AppError.TIDAK_DITEMUKAN)
+            is AppResult.Ok -> hasil.data.data?.let {
+                Log.i(TAG, "Detail artikel dimuat: id=${it.id}")
+                AppResult.Ok(it.toDomain())
+            } ?: AppResult.Err(AppError.TIDAK_DITEMUKAN)
             is AppResult.Err -> hasil
         }
 
