@@ -29,6 +29,8 @@ android {
     // (github.com/KotlinID/android-kotlin-training-api), dipilih tanpa mengedit file ini:
     //   ./gradlew installDevDebug -Pkatalog.mockApi=false
     //   ./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=http://localhost:8080/  (HP + adb reverse)
+    //   ./gradlew installDevDebug -Pkatalog.mockApi=false -Pkatalog.baseUrl=https://training.jvm.my.id/  (API asli)
+    // Flavor prod selalu memakai API asli https://training.jvm.my.id/ (./gradlew installProdDebug).
     val mockApi = providers.gradleProperty("katalog.mockApi").orElse("true").get().toBoolean()
     val devBaseUrl = providers.gradleProperty("katalog.baseUrl").orElse("http://10.0.2.2:8080/").get()
     require(devBaseUrl.endsWith("/")) { "katalog.baseUrl harus diakhiri \"/\" (Retrofit)" }
@@ -48,7 +50,8 @@ android {
         }
         create("prod") {
             dimension = "env"
-            buildConfigField("String", "BASE_URL", "\"https://api.contoh.id/v1/\"")
+            // API asli: backend Ktor di server dev (github.com/KotlinID/android-kotlin-training-api).
+            buildConfigField("String", "BASE_URL", "\"https://training.jvm.my.id/\"")
             buildConfigField("boolean", "MOCK_API", "false")
             buildConfigField("String", "ENV_LABEL", "\"\"")
             resValue("string", "app_name", "Katalog Kursus")

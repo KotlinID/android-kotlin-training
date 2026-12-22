@@ -249,7 +249,7 @@ Android Studio lewat **Settings › Build Tools › Gradle › Gradle properties
 simulasi (`error500`, `timeout`), dan masa berlaku token (120 detik) sama dengan server tiruan; log
 setiap request tampil di terminal backend, mis. `401 Unauthorized: GET /artikel` →
 `200 OK: POST /auth/refresh` → `200 OK: GET /artikel`. Flavor `prod` selalu memakai
-`https://api.contoh.id/v1/`.
+API asli `https://training.jvm.my.id/` (`./gradlew installProdDebug`).
 
 ### Struktur package (branch `sesi-3`, yang baru/berubah)
 
