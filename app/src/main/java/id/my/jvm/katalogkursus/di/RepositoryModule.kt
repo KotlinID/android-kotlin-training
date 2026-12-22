@@ -6,10 +6,12 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import id.my.jvm.katalogkursus.data.repository.ArtikelRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.AuthRepositoryImpl
+import id.my.jvm.katalogkursus.data.repository.KontakRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.KursusRepositoryImpl
 import id.my.jvm.katalogkursus.data.setting.SettingRepositoryImpl
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
+import id.my.jvm.katalogkursus.domain.repository.KontakRepository
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
 import javax.inject.Singleton
@@ -45,4 +47,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSettingRepository(impl: SettingRepositoryImpl): SettingRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindKontakRepository(impl: KontakRepositoryImpl): KontakRepository
 }
