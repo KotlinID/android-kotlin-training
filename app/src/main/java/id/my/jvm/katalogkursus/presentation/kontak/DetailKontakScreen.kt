@@ -144,13 +144,13 @@ fun DetailKontakScreen(
                     .padding(24.dp),
             )
 
-            is DetailKontakUiState.Ada -> IsiDetail(state.kontak, Modifier.padding(padding))
+            is DetailKontakUiState.Ada -> IsiDetail(state.kontak, state.namaGrup, Modifier.padding(padding))
         }
     }
 }
 
 @Composable
-private fun IsiDetail(kontak: Kontak, modifier: Modifier = Modifier) {
+private fun IsiDetail(kontak: Kontak, namaGrup: String?, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val tidakAdaAplikasi = stringResource(R.string.tidak_ada_aplikasi)
 
@@ -205,6 +205,11 @@ private fun IsiDetail(kontak: Kontak, modifier: Modifier = Modifier) {
                     leadingContent = { Icon(painterResource(R.drawable.ic_email), null) },
                 )
             }
+            ListItem(
+                headlineContent = { Text(namaGrup ?: stringResource(R.string.tanpa_grup)) },
+                overlineContent = { Text(stringResource(R.string.label_grup)) },
+                leadingContent = { Icon(painterResource(R.drawable.ic_group), null) },
+            )
             kontak.alamat?.let {
                 ListItem(
                     headlineContent = { Text(it) },

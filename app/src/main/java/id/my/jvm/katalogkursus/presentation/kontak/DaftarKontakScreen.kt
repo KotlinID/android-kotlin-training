@@ -83,6 +83,7 @@ fun DaftarKontakRoute(
     onBuka: (Long) -> Unit,
     onTambah: () -> Unit,
     modifier: Modifier = Modifier,
+    onGrup: () -> Unit = {},
     tersimpan: StateFlow<Boolean> = MutableStateFlow(false),
     onTersimpanDitampilkan: () -> Unit = {},
     viewModel: DaftarKontakViewModel = hiltViewModel(),
@@ -125,6 +126,7 @@ fun DaftarKontakRoute(
         onHapus = viewModel::hapus,
         onBuka = onBuka,
         onTambah = onTambah,
+        onGrup = onGrup,
         modifier = modifier,
     )
 }
@@ -141,6 +143,7 @@ fun DaftarKontakScreen(
     onBuka: (Long) -> Unit,
     onTambah: () -> Unit,
     modifier: Modifier = Modifier,
+    onGrup: () -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var menuUrut by rememberSaveable { mutableStateOf(false) }
@@ -151,6 +154,9 @@ fun DaftarKontakScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.judul_kontak)) },
                 actions = {
+                    IconButton(onClick = onGrup) {
+                        Icon(painterResource(R.drawable.ic_group), stringResource(R.string.cd_buka_grup))
+                    }
                     Box {
                         IconButton(onClick = { menuUrut = true }) {
                             Icon(painterResource(R.drawable.ic_sort), stringResource(R.string.cd_urutkan_kontak))

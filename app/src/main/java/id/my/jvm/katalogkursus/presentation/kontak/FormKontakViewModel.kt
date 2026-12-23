@@ -7,7 +7,9 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.data.repository.KontakRepositoryImpl
 import id.my.jvm.katalogkursus.domain.model.AppResult
+import id.my.jvm.katalogkursus.domain.model.Grup
 import id.my.jvm.katalogkursus.domain.model.Kontak
+import id.my.jvm.katalogkursus.domain.repository.GrupRepository
 import id.my.jvm.katalogkursus.domain.repository.KontakRepository
 import id.my.jvm.katalogkursus.domain.validation.ValidasiKontak
 import id.my.jvm.katalogkursus.presentation.navigation.FormKontak
@@ -38,6 +40,8 @@ data class FormKontakUiState(
     val telepon: String = "",
     val email: String = "",
     val alamat: String = "",
+    val grupId: Long? = null,
+    val daftarGrup: List<Grup> = emptyList(),
     val errNama: Boolean = false,
     val errTelepon: String? = null,
     val errEmail: Boolean = false,
@@ -49,6 +53,7 @@ data class FormKontakUiState(
 class FormKontakViewModel @Inject constructor(
     private val handle: SavedStateHandle,
     private val repo: KontakRepository,
+    grupRepo: GrupRepository,
 ) : ViewModel() {
 
     private val kontakId: Long? = handle.toRoute<FormKontak>().kontakId
@@ -58,6 +63,8 @@ class FormKontakViewModel @Inject constructor(
     private val telepon = handle.getStateFlow(KEY_TELEPON, "")
     private val email = handle.getStateFlow(KEY_EMAIL, "")
     private val alamat = handle.getStateFlow(KEY_ALAMAT, "")
+    private val grupId = handle.getStateFlow<Long?>(KEY_GRUP, null)
+    private val daftarGrup = grupRepo.ringkasan()
 
     private data class Status(
         val dicek: Boolean = false,
@@ -80,6 +87,7 @@ class FormKontakViewModel @Inject constructor(
                     handle[KEY_TELEPON] = k.telepon
                     handle[KEY_EMAIL] = k.email.orEmpty()
                     handle[KEY_ALAMAT] = k.alamat.orEmpty()
+                    handle[KEY_GRUP] = k.grupId
                     handle[KEY_TERMUAT] = true
                 }
             }
@@ -89,8 +97,15 @@ class FormKontakViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<FormKontakUiState> =
-        combine(nama, telepon, email, alamat, status) { n, t, e, a, s ->
+        combine(
+            combine(nama, telepon, email, alamat, ::IsianTeks),
+            grupId,
+            daftarGrup,
+            status,
+        ) { (n, t, e, a), g, semuaGrup, s ->
             FormKontakUiState(
+                grupId = g.takeIf { id -> semuaGrup.any { it.id == id } },
+                daftarGrup = semuaGrup,
                 modeEdit = kontakId != null,
                 nama = n,
                 telepon = t,
@@ -124,6 +139,10 @@ class FormKontakViewModel @Inject constructor(
         handle[KEY_ALAMAT] = value
     }
 
+    fun onGrup(id: Long?) {
+        handle[KEY_GRUP] = id
+    }
+
     fun simpan() {
         if (status.value.menyimpan) return
         status.update { it.copy(dicek = true) }
@@ -142,6 +161,7 @@ class FormKontakViewModel @Inject constructor(
                 telepon = ValidasiKontak.normalisasiTelepon(t),
                 email = e,
                 alamat = alamat.value,
+                grupId = grupId.value,
             )
             when (val hasil = repo.simpan(kontak)) {
                 is AppResult.Ok -> status.update { it.copy(menyimpan = false, tersimpan = true) }
@@ -159,6 +179,9 @@ class FormKontakViewModel @Inject constructor(
         private const val KEY_TELEPON = "telepon"
         private const val KEY_EMAIL = "email"
         private const val KEY_ALAMAT = "alamat"
+        private const val KEY_GRUP = "grup_id"
         private const val KEY_TERMUAT = "termuat"
     }
 }
+
+private data class IsianTeks(val nama: String, val telepon: String, val email: String, val alamat: String)

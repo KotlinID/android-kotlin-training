@@ -10,6 +10,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,6 +25,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +68,7 @@ fun FormKontakRoute(
         onTelepon = viewModel::onTelepon,
         onEmail = viewModel::onEmail,
         onAlamat = viewModel::onAlamat,
+        onGrup = viewModel::onGrup,
         onSimpan = viewModel::simpan,
         onKembali = onKembali,
         modifier = modifier,
@@ -75,6 +84,7 @@ fun FormKontakScreen(
     onEmail: (String) -> Unit,
     onSimpan: () -> Unit,
     onAlamat: (String) -> Unit = {},
+    onGrup: (Long?) -> Unit = {},
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -145,12 +155,46 @@ fun FormKontakScreen(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
+            PilihGrup(state = state, onGrup = onGrup)
             Button(
                 onClick = onSimpan,
                 enabled = !state.menyimpan,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.tombol_simpan))
+            }
+        }
+    }
+}
+
+/** Dropdown grup (slide 96): ExposedDropdownMenuBox read-only, opsi pertama "Tanpa grup". */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PilihGrup(state: FormKontakUiState, onGrup: (Long?) -> Unit) {
+    var terbuka by remember { mutableStateOf(false) }
+    val tanpaGrup = stringResource(R.string.tanpa_grup)
+    val terpilih = state.daftarGrup.firstOrNull { it.id == state.grupId }?.nama ?: tanpaGrup
+    ExposedDropdownMenuBox(expanded = terbuka, onExpandedChange = { terbuka = it }) {
+        OutlinedTextField(
+            value = terpilih,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.label_grup)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = terbuka) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(expanded = terbuka, onDismissRequest = { terbuka = false }) {
+            DropdownMenuItem(text = { Text(tanpaGrup) }, onClick = {
+                onGrup(null)
+                terbuka = false
+            })
+            state.daftarGrup.forEach { grup ->
+                DropdownMenuItem(text = { Text(grup.nama) }, onClick = {
+                    onGrup(grup.id)
+                    terbuka = false
+                })
             }
         }
     }

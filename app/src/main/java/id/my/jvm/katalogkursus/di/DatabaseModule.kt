@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import id.my.jvm.katalogkursus.data.local.AppDatabase
 import id.my.jvm.katalogkursus.data.local.SEMUA_MIGRASI
+import id.my.jvm.katalogkursus.data.local.dao.GrupDao
 import id.my.jvm.katalogkursus.data.local.dao.KontakDao
 import javax.inject.Singleton
 
@@ -41,4 +42,7 @@ object DatabaseModule {
 
     @Provides
     fun provideKontakDao(db: AppDatabase): KontakDao = db.kontakDao()
+
+    @Provides
+    fun provideGrupDao(db: AppDatabase): GrupDao = db.grupDao()
 }

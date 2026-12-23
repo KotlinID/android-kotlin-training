@@ -19,5 +19,13 @@ data class Kontak(
     val alamat: String? = null,
     val favorit: Boolean = false,
     val fotoPath: String? = null,
+    val grupId: Long? = null,
     val dibuat: Long = 0,
+)
+
+/** Grup kontak beserta jumlah anggotanya (dari view RingkasanGrup). */
+data class Grup(
+    val id: Long,
+    val nama: String,
+    val jumlah: Int = 0,
 )

@@ -6,12 +6,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.domain.model.Kontak
+import id.my.jvm.katalogkursus.domain.repository.GrupRepository
 import id.my.jvm.katalogkursus.domain.repository.KontakRepository
 import id.my.jvm.katalogkursus.presentation.navigation.DetailKontak
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -28,20 +29,26 @@ import kotlinx.coroutines.launch
 sealed interface DetailKontakUiState {
     data object Memuat : DetailKontakUiState
     data object TidakAda : DetailKontakUiState
-    data class Ada(val kontak: Kontak) : DetailKontakUiState
+    data class Ada(val kontak: Kontak, val namaGrup: String? = null) : DetailKontakUiState
 }
 
 @HiltViewModel
 class DetailKontakViewModel @Inject constructor(
     handle: SavedStateHandle,
     private val repo: KontakRepository,
+    grupRepo: GrupRepository,
 ) : ViewModel() {
 
     private val id = handle.toRoute<DetailKontak>().kontakId
 
     /** Flow dari Room: setelah diedit, Detail otomatis menampilkan data terbaru. */
-    val uiState: StateFlow<DetailKontakUiState> = repo.observe(id)
-        .map { k -> if (k == null) DetailKontakUiState.TidakAda else DetailKontakUiState.Ada(k) }
+    val uiState: StateFlow<DetailKontakUiState> = combine(repo.observe(id), grupRepo.ringkasan()) { k, grup ->
+        if (k == null) {
+            DetailKontakUiState.TidakAda
+        } else {
+            DetailKontakUiState.Ada(k, namaGrup = grup.firstOrNull { it.id == k.grupId }?.nama)
+        }
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailKontakUiState.Memuat)
 
     fun onFavorit(kontak: Kontak) {

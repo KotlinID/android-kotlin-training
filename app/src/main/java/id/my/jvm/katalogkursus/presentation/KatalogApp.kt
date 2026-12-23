@@ -35,12 +35,16 @@ import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
 import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
 import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
 import id.my.jvm.katalogkursus.presentation.login.LoginRoute
+import id.my.jvm.katalogkursus.presentation.grup.DetailGrupRoute
+import id.my.jvm.katalogkursus.presentation.grup.GrupRoute
 import id.my.jvm.katalogkursus.presentation.kontak.DaftarKontakRoute
 import id.my.jvm.katalogkursus.presentation.kontak.KONTAK_TERSIMPAN
 import id.my.jvm.katalogkursus.presentation.kontak.DetailKontakRoute
 import id.my.jvm.katalogkursus.presentation.kontak.FormKontakRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarGrup
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarKontak
+import id.my.jvm.katalogkursus.presentation.navigation.DetailGrup
 import id.my.jvm.katalogkursus.presentation.navigation.DetailKontak
 import id.my.jvm.katalogkursus.presentation.navigation.FormKontak
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
@@ -188,9 +192,16 @@ fun KatalogApp(
                 DaftarKontakRoute(
                     onBuka = { id -> nav.navigate(DetailKontak(id)) },
                     onTambah = { nav.navigate(FormKontak()) },
+                    onGrup = { nav.navigate(DaftarGrup) },
                     tersimpan = tersimpan,
                     onTersimpanDitampilkan = { entry.savedStateHandle[KONTAK_TERSIMPAN] = false },
                 )
+            }
+            composable<DaftarGrup> {
+                GrupRoute(onBuka = { id -> nav.navigate(DetailGrup(id)) }, onKembali = nav::navigateUp)
+            }
+            composable<DetailGrup> {
+                DetailGrupRoute(onBukaKontak = { id -> nav.navigate(DetailKontak(id)) }, onKembali = nav::navigateUp)
             }
             composable<DetailKontak> {
                 DetailKontakRoute(

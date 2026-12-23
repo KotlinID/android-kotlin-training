@@ -46,6 +46,12 @@ object DaftarKontak
 @Serializable
 data class DetailKontak(val kontakId: Long)
 
+@Serializable
+object DaftarGrup
+
+@Serializable
+data class DetailGrup(val grupId: Long)
+
 /** kontakId null = tambah kontak baru, selain itu edit (slide 92). */
 @Serializable
 data class FormKontak(val kontakId: Long? = null)

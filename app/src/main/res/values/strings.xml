@@ -150,4 +150,22 @@
     <string name="tidak_ada_aplikasi">Tidak ada aplikasi untuk membuka ini</string>
     <string name="dialog_hapus_kontak_judul">Hapus kontak?</string>
     <string name="dialog_hapus_kontak_isi">%1$s akan dihapus dari perangkat ini.</string>
+
+    <!-- Sesi 4 bonus: Grup kontak (relasi, AutoMigration v3, Database View) -->
+    <string name="judul_grup">Grup</string>
+    <string name="judul_tambah_grup">Tambah grup</string>
+    <string name="label_nama_grup">Nama grup</string>
+    <string name="label_grup">Grup</string>
+    <string name="tanpa_grup">Tanpa grup</string>
+    <string name="cd_buka_grup">Grup kontak</string>
+    <string name="cd_hapus_grup">Hapus grup</string>
+    <string name="grup_kosong">Belum ada grup. Tekan + untuk membuat grup, mis. Keluarga atau Kantor.</string>
+    <string name="grup_tanpa_anggota">Grup ini belum punya anggota. Pilih grup di form kontak.</string>
+    <string name="grup_tidak_ditemukan">Grup tidak ditemukan atau sudah dihapus.</string>
+    <string name="dialog_hapus_grup_judul">Hapus grup?</string>
+    <string name="dialog_hapus_grup_isi">Grup %1$s dihapus. %2$d anggotanya tetap ada, menjadi tanpa grup.</string>
+    <plurals name="jumlah_anggota">
+        <item quantity="one">%d kontak</item>
+        <item quantity="other">%d kontak</item>
+    </plurals>
 </resources>

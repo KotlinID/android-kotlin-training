@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,43 @@ class MigrasiTest {
                 assertEquals("081234567801", c.getString(1))
                 assertEquals(1, c.getInt(2))
                 assertNull(c.getString(3))
+            }
+        }
+    }
+
+    @Test
+    fun `auto migrasi 2 ke 3 menambah grup tanpa menghapus kontak`() {
+        helper.createDatabase(DB, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO kontak (nama, telepon, is_favorit, dibuat, alamat) " +
+                    "VALUES ('Mawan', '081234567802', 0, 200, 'Bandung')",
+            )
+        }
+
+        // AutoMigration(2, 3) dari @Database dijalankan otomatis; validate membandingkan dengan schemas/3.json.
+        helper.runMigrationsAndValidate(DB, 3, true).use { db ->
+            db.query("SELECT nama, alamat, grup_id FROM kontak").use { c ->
+                c.moveToFirst()
+                assertEquals("Mawan", c.getString(0))
+                assertEquals("Bandung", c.getString(1))
+                assertTrue(c.isNull(2))
+            }
+            db.query("SELECT COUNT(*) FROM RingkasanGrup").use { c ->
+                c.moveToFirst()
+                assertEquals(0, c.getInt(0))
+            }
+        }
+    }
+
+    @Test
+    fun `pengguna versi 1 langsung naik ke versi 3`() {
+        helper.createDatabase(DB, 1).use { db ->
+            db.execSQL("INSERT INTO kontak (nama, telepon, is_favorit, dibuat) VALUES ('Agil', '0812345678', 0, 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 3, true, *SEMUA_MIGRASI).use { db ->
+            db.query("SELECT COUNT(*) FROM kontak").use { c ->
+                c.moveToFirst()
+                assertEquals(1, c.getInt(0))
             }
         }
     }

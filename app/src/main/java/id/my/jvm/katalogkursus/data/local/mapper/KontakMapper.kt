@@ -1,6 +1,9 @@
 package id.my.jvm.katalogkursus.data.local.mapper
 
+import id.my.jvm.katalogkursus.data.local.entity.GrupEntity
 import id.my.jvm.katalogkursus.data.local.entity.KontakEntity
+import id.my.jvm.katalogkursus.data.local.entity.RingkasanGrup
+import id.my.jvm.katalogkursus.domain.model.Grup
 import id.my.jvm.katalogkursus.domain.model.Kontak
 
 /**
@@ -21,6 +24,7 @@ fun KontakEntity.toDomain(): Kontak = Kontak(
     alamat = alamat,
     favorit = favorit,
     fotoPath = fotoPath,
+    grupId = grupId,
     dibuat = dibuat,
 )
 
@@ -33,5 +37,10 @@ fun Kontak.toEntity(sekarang: Long = System.currentTimeMillis()): KontakEntity =
     alamat = alamat?.trim()?.ifBlank { null },
     favorit = favorit,
     fotoPath = fotoPath,
+    grupId = grupId,
     dibuat = if (dibuat == 0L) sekarang else dibuat,
 )
+
+fun GrupEntity.toDomain(jumlah: Int = 0): Grup = Grup(id = id, nama = nama, jumlah = jumlah)
+
+fun RingkasanGrup.toDomain(): Grup = Grup(id = grupId, nama = namaGrup, jumlah = jumlah)
