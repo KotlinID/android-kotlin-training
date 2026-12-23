@@ -34,27 +34,29 @@ import id.my.jvm.katalogkursus.presentation.artikel.DetailArtikelRoute
 import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
 import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
 import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
-import id.my.jvm.katalogkursus.presentation.login.LoginRoute
 import id.my.jvm.katalogkursus.presentation.grup.DetailGrupRoute
 import id.my.jvm.katalogkursus.presentation.grup.GrupRoute
 import id.my.jvm.katalogkursus.presentation.kontak.DaftarKontakRoute
-import id.my.jvm.katalogkursus.presentation.kontak.KONTAK_TERSIMPAN
 import id.my.jvm.katalogkursus.presentation.kontak.DetailKontakRoute
 import id.my.jvm.katalogkursus.presentation.kontak.FormKontakRoute
+import id.my.jvm.katalogkursus.presentation.kontak.KONTAK_TERSIMPAN
+import id.my.jvm.katalogkursus.presentation.login.LoginRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarGrup
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarKontak
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarPeserta
+import id.my.jvm.katalogkursus.presentation.navigation.Detail
+import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.DetailGrup
 import id.my.jvm.katalogkursus.presentation.navigation.DetailKontak
 import id.my.jvm.katalogkursus.presentation.navigation.FormKontak
-import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
-import id.my.jvm.katalogkursus.presentation.navigation.Detail
-import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import id.my.jvm.katalogkursus.presentation.navigation.Login
 import id.my.jvm.katalogkursus.presentation.navigation.Pengaturan
 import id.my.jvm.katalogkursus.presentation.navigation.Profil
 import id.my.jvm.katalogkursus.presentation.pengaturan.PengaturanRoute
+import id.my.jvm.katalogkursus.presentation.peserta.PesertaRoute
 import id.my.jvm.katalogkursus.presentation.profil.ProfilRoute
 import kotlinx.coroutines.launch
 
@@ -149,13 +151,18 @@ fun KatalogApp(
                 BerandaRoute(
                     onBukaDetail = { id -> nav.navigate(Detail(id)) },
                     onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },
                 )
             }
             composable<Detail> {
                 DetailRoute(
                     onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },
                     onKembali = nav::navigateUp,
                 )
+            }
+            composable<DaftarPeserta> {
+                PesertaRoute(onKembali = nav::navigateUp)
             }
             composable<FormPendaftaran> {
                 FormPendaftaranRoute(

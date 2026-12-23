@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +68,7 @@ import id.my.jvm.katalogkursus.util.toRupiah
 @Composable
 fun DetailRoute(
     onDaftar: (kursusId: Int) -> Unit,
+    onLihatPeserta: (kursusId: Int) -> Unit,
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = hiltViewModel(),
@@ -84,6 +86,7 @@ fun DetailRoute(
             favorit = s.favorit,
             onToggleFavorit = viewModel::onToggleFavorit,
             onDaftar = { onDaftar(s.kursus.id) },
+            onLihatPeserta = { onLihatPeserta(s.kursus.id) },
             onKembali = onKembali,
             modifier = modifier,
         )
@@ -97,6 +100,7 @@ fun DetailKursusScreen(
     favorit: Boolean,
     onToggleFavorit: () -> Unit,
     onDaftar: () -> Unit,
+    onLihatPeserta: () -> Unit,
     modifier: Modifier = Modifier,
     onKembali: (() -> Unit)? = null,
 ) {
@@ -119,13 +123,19 @@ fun DetailKursusScreen(
         DetailKursusContent(
             kursus = kursus,
             onDaftar = onDaftar,
+            onLihatPeserta = onLihatPeserta,
             modifier = Modifier.padding(padding),
         )
     }
 }
 
 @Composable
-fun DetailKursusContent(kursus: Kursus, onDaftar: () -> Unit, modifier: Modifier = Modifier) {
+fun DetailKursusContent(
+    kursus: Kursus,
+    onDaftar: () -> Unit,
+    onLihatPeserta: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier
             .fillMaxSize()
@@ -158,6 +168,9 @@ fun DetailKursusContent(kursus: Kursus, onDaftar: () -> Unit, modifier: Modifier
         DeskripsiSelengkapnya(kursus.deskripsi)
         Button(onClick = onDaftar, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.tombol_daftar_kursus))
+        }
+        OutlinedButton(onClick = onLihatPeserta, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.tombol_lihat_peserta))
         }
     }
 }
@@ -221,6 +234,7 @@ private fun DetailKursusPreview() {
             favorit = true,
             onToggleFavorit = {},
             onDaftar = {},
+            onLihatPeserta = {},
             onKembali = {},
         )
     }

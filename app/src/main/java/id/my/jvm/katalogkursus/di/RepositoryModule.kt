@@ -11,6 +11,7 @@ import id.my.jvm.katalogkursus.data.repository.AuthRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.GrupRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.KontakRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.KursusRepositoryImpl
+import id.my.jvm.katalogkursus.data.repository.PesertaRepositoryImpl
 import id.my.jvm.katalogkursus.data.setting.SettingRepositoryImpl
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
@@ -19,6 +20,7 @@ import id.my.jvm.katalogkursus.domain.repository.DataLokalRepository
 import id.my.jvm.katalogkursus.domain.repository.GrupRepository
 import id.my.jvm.katalogkursus.domain.repository.KontakRepository
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
+import id.my.jvm.katalogkursus.domain.repository.PesertaRepository
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
 import javax.inject.Singleton
 
@@ -69,4 +71,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindDataLokalRepository(impl: DataLokalRepositoryImpl): DataLokalRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPesertaRepository(impl: PesertaRepositoryImpl): PesertaRepository
 }

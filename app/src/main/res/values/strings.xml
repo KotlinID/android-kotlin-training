@@ -200,4 +200,10 @@
     <string name="dialog_hapus_data_judul">Hapus semua data lokal?</string>
     <string name="dialog_hapus_data_isi">Semua kontak, grup, favorit, cache katalog dan artikel, serta pengaturan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.</string>
     <string name="data_lokal_dihapus">Semua data lokal dihapus</string>
+
+    <!-- Peserta kursus (#58) -->
+    <string name="judul_peserta">Peserta</string>
+    <string name="tombol_lihat_peserta">Lihat peserta</string>
+    <string name="peserta_kosong">Belum ada peserta di kursus ini</string>
+    <string name="info_terdaftar">Terdaftar %1$s</string>
 </resources>
