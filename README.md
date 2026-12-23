@@ -8,11 +8,12 @@ dibangun bertahap per sesi dengan Kotlin dan Jetpack Compose.
 | `main` / `sesi-1` | Sesi 1 — Setup Kotlin & Jetpack Compose UI |
 | `sesi-2` | Sesi 2 — State Management, Navigation & Android Architecture |
 | `sesi-3` | Sesi 3 — Networking & REST API |
+| `sesi-4` | Sesi 4 — Local Database & Data Persistence |
 
 ```bash
 git clone https://github.com/KotlinID/android-kotlin-training.git
 cd android-kotlin-training
-git checkout sesi-3   # pindah ke hasil sesi lain
+git checkout sesi-4   # pindah ke hasil sesi lain
 ```
 
 ### Materi
@@ -22,6 +23,7 @@ git checkout sesi-3   # pindah ke hasil sesi lain
 | Slide Sesi 1 — Setup Kotlin & Jetpack Compose UI | [`docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx`](docs/sesi-1-setup-kotlin-dan-jetpack-compose-ui.pptx) |
 | Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
 | Slide Sesi 3 — Networking & REST API | [`docs/sesi-3-networking-dan-rest-api.pptx`](docs/sesi-3-networking-dan-rest-api.pptx) |
+| Slide Sesi 4 — Local Database & Data Persistence | [`docs/sesi-4-local-database-dan-data-persistence.pptx`](docs/sesi-4-local-database-dan-data-persistence.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 
@@ -183,7 +185,7 @@ dari `sesi-2`. Sesuai slide 97: **ViewModel & UI Sesi 2 dipakai ulang** — `Fak
   exponential backoff untuk error jaringan; pendaftaran `POST /kursus/{id}/pendaftaran`
   (409 → "Email ini sudah terdaftar").
 - **Keamanan**: HTTPS di `prod`; cleartext hanya diizinkan di flavor `dev` untuk `10.0.2.2`/`localhost`
-  (`src/dev/res/xml/network_security_config.xml`). Token disimpan di memori (Sesi 4: DataStore terenkripsi).
+  (`src/dev/res/xml/network_security_config.xml`). Token disimpan di memori (Sesi 5: penyimpanan terenkripsi).
 - **Unit test**: `safeCall` & redaksi log, `AuthInterceptor` + `TokenAuthenticator` dengan **MockWebServer**,
   `ArtikelPagingSource` dengan `TestPager`, `KursusRepositoryImpl`, dan `LoginViewModel` dengan fake repository.
 
@@ -305,6 +307,128 @@ ViewModel --> Repository (interface) <-- *RepositoryImpl --safeCall--> Retrofit 
 | PDF step-by-step Sesi 3 di `docs/` | #31 |
 | Properti `katalog.mockApi` / `katalog.baseUrl` untuk backend Ktor sungguhan | #32 |
 
+## Sesi 4 — Local Database & Data Persistence
+
+Data kini disimpan di perangkat dengan **Room** dan **DataStore**. Use case praktik slide 86–98
+(**Contact Management**) dibangun sebagai tab **Kontak** di aplikasi Katalog Kursus, dan katalog kursus
+serta artikel dari Sesi 3 dijadikan **offline-first**. Branch `sesi-4` dicabang dari `sesi-3`.
+
+### Fitur & konsep
+
+- **DataStore Preferences** (slide 13–18): `SettingRepository` menyimpan tema (Sistem/Terang/Gelap) dan urutan
+  kontak sebagai `Flow`; satu instance per file lewat Hilt (`DataStoreModule`), `IOException` → nilai bawaan,
+  `ReplaceFileCorruptionHandler`. Tema diterapkan langsung di `MainActivity` (termasuk ikon status bar).
+- **Room** (slide 25–37): `KontakEntity` (nomor telepon `UNIQUE INDEX`), `KontakDao` dengan satu query
+  pencarian + filter favorit + urutan (`CASE` di `ORDER BY`), `@Upsert`, `@Delete`, fungsi `suspend` &
+  `Flow`; satu `AppDatabase` (`katalog.db`) dari `DatabaseModule`, `exportSchema = true` → `app/schemas/`.
+- **Contact Management** (slide 86–94): daftar kontak dengan pencarian `debounce(300)` + `flatMapLatest`,
+  filter favorit, menu urutan (tersimpan di DataStore), **geser untuk hapus + Snackbar "Batal"** (undo),
+  form tambah/edit dengan validasi (nama wajib, telepon `^\+?[0-9]{8,15}$`, email opsional) & isian di
+  `SavedStateHandle` (bertahan saat rotasi), nomor ganda → "Nomor sudah terdaftar", detail dengan Intent
+  **Telepon / WhatsApp / Email**.
+- **Migrasi** (slide 38–46): v1 `kontak` → v2 kolom `alamat` (**`MIGRATION_1_2` manual**) → v3 tabel `grup`,
+  `kontak.grup_id` (**AutoMigration**) → v4 cache kursus → v5 cache artikel. Tanpa
+  `fallbackToDestructiveMigration`: data pengguna tidak pernah dihapus diam-diam.
+- **Relasi & view** (slide 50–55, bonus 96): grup kontak one-to-many (`@Relation` + `@Transaction`),
+  foreign key `onDelete = SET_NULL` (hapus grup → anggota menjadi tanpa grup), `@DatabaseView RingkasanGrup`
+  (jumlah anggota per grup), dropdown grup (`ExposedDropdownMenuBox`) di form.
+- **Export/Import CSV** (slide 22, bonus 97): Storage Access Framework (`CreateDocument`/`OpenDocument`,
+  tanpa izin storage), tulis/baca di `Dispatchers.IO`, header & baris tidak valid dilewati, satu transaksi
+  `withTransaction` + `OnConflictStrategy.IGNORE` → "12 kontak diimpor, 3 dilewati"; grup ikut dibuat.
+- **Offline-first katalog** (slide 62–69): Room sebagai single source of truth, `KursusRepositoryImpl`
+  memancarkan data lokal lalu revalidasi di latar (stale-while-revalidate) dengan **TTL 15 menit**
+  (`sinkron_meta`), pull-to-refresh memaksa sinkron, "Diperbarui 5 menit lalu", gagal → Snackbar dan data
+  lama tetap tampil. **Favorit kursus** tersimpan di tabel `kursus_favorit` (bertahan setelah restart).
+- **Artikel offline** (slide 56, 74–75): Paging 3 **`RemoteMediator`** + tabel `remote_key`; daftar dibaca dari
+  Room (`room-paging`), `initialize()` melewati refresh awal bila cache segar, `TypeConverter` untuk
+  `Instant` & `List<String>`; detail artikel network-first dengan fallback ke Room. Pencarian tetap
+  network-only (`ArtikelPagingSource` Sesi 3).
+- **Backup & privasi** (slide 80–85): `data_extraction_rules.xml` & `backup_rules.xml` hanya mencadangkan
+  `katalog.db` dan DataStore pengaturan; password tidak pernah disimpan, token masih di memori (Sesi 5).
+  Pengaturan › **Hapus semua data lokal** (`clearAllTables()` + DataStore + cache).
+- **Logcat**: tag `KatalogKursus` juga untuk `[Kontak]`, `[Grup]`, `[CSV]`, `[Pengaturan]`, `[Kursus]`,
+  `[Artikel]` — hanya id & jumlah, **tanpa** nama/nomor/email kontak (data pribadi).
+- **Unit test** (Robolectric, database in-memory): `KontakDaoTest` (CRUD + Flow, cari, favorit, urutan,
+  nomor unik), `GrupDaoTest` (relasi, view, SET_NULL), `MigrasiTest` (`MigrationTestHelper` 1→2, 2→3,
+  1→terbaru), `KursusRepositoryImplTest` (TTL, paksa, error tidak menghapus cache, favorit),
+  `ArtikelMediatorTest`, `CsvRepositoryImplTest`, `KontakCsvTest`, `SettingRepositoryImplTest`, `ValidasiKontakTest`.
+
+### Skema database (`app/schemas/`)
+
+| Versi | Perubahan | Migrasi |
+|---|---|---|
+| 1 | `kontak` (id, nama, telepon unik, email, is_favorit, foto_path, dibuat) | – |
+| 2 | `kontak.alamat` | `MIGRATION_1_2` (manual, `ALTER TABLE`) |
+| 3 | `grup`, `kontak.grup_id` → `grup.id` (SET_NULL), view `RingkasanGrup` | `AutoMigration(2, 3)` |
+| 4 | `kursus`, `kursus_favorit`, `sinkron_meta` | `AutoMigration(3, 4)` |
+| 5 | `artikel`, `remote_key` | `AutoMigration(4, 5)` |
+
+### Struktur package (branch `sesi-4`, yang baru/berubah)
+
+```
+id.my.jvm.katalogkursus
+├── domain/
+│   ├── model/                   // + Kontak, Grup, Pengaturan (Tema, UrutanKontak)
+│   ├── repository/              // + KontakRepository, GrupRepository, SettingRepository,
+│   │                            //   CsvRepository, DataLokalRepository; KursusRepository.refresh()
+│   └── validation/ValidasiKontak.kt
+├── data/
+│   ├── local/
+│   │   ├── AppDatabase.kt       // v5, autoMigrations, @TypeConverters
+│   │   ├── Migrations.kt        // MIGRATION_1_2
+│   │   ├── Converters.kt        // Instant, List<String>
+│   │   ├── entity/              // Kontak, Grup (+ GrupDenganKontak, RingkasanGrup), Kursus, Artikel, RemoteKey
+│   │   ├── dao/                 // KontakDao, GrupDao, KursusDao, SinkronMetaDao, ArtikelDao, RemoteKeyDao
+│   │   ├── mapper/              // Entity <-> domain
+│   │   └── DataLokalRepositoryImpl.kt
+│   ├── setting/                 // SettingRepositoryImpl (DataStore)
+│   ├── file/                    // KontakCsv, CsvRepositoryImpl (SAF)
+│   ├── remote/paging/           // + ArtikelMediator (RemoteMediator)
+│   └── repository/              // + KontakRepositoryImpl, GrupRepositoryImpl;
+│                                //   KursusRepositoryImpl & ArtikelRepositoryImpl kini offline-first
+├── di/                          // + DatabaseModule, DataStoreModule, CoroutineModule (@ApplicationScope)
+└── presentation/
+    ├── kontak/                  // DaftarKontak*, FormKontak*, DetailKontak*
+    ├── grup/                    // GrupRoute, DetailGrupRoute, ViewModel
+    ├── pengaturan/              // tema, urutan, export/import CSV, hapus data lokal
+    └── beranda/                 // + pull-to-refresh, "Diperbarui x menit lalu"
+```
+
+```
+UI --observe--> Repository --Flow--> Room (single source of truth) <--tulis-- API (Retrofit)
+                     └── DataStore (pengaturan)          RemoteMediator / refresh(TTL)
+```
+
+### Langkah praktik → commit
+
+| Langkah | Issue |
+|---|---|
+| Dependency Room 2.8.5, DataStore 1.3.0, Robolectric + export skema Room | #43 |
+| DataStore pengaturan: tema gelap & urutan kontak, layar Pengaturan | #44 |
+| Room Kontak v1: entity, DAO, `DatabaseModule`, repository, test DAO | #45 |
+| UI Contact Management: daftar, cari, favorit, swipe-hapus + undo, form, detail + Intent | #46 |
+| Migrasi v2 `alamat` (`MIGRATION_1_2`) + test migrasi | #47 |
+| Bonus grup: AutoMigration v3, `@Relation`, foreign key SET_NULL, `RingkasanGrup` | #48 |
+| Bonus export/import CSV lewat SAF dalam satu transaksi | #49 |
+| Katalog offline-first: Room SSOT, TTL, favorit tersimpan, pull-to-refresh | #50 |
+| Artikel offline: Paging 3 `RemoteMediator` + `remote_key` | #51 |
+| Aturan Auto Backup & hapus semua data lokal | #52 |
+| Slide & README Sesi 4 | #53 |
+
+### Mencoba fitur Sesi 4
+
+1. Jalankan `devDebug`, login, buka tab **Kontak** → tambah beberapa kontak, cari "hen", tandai favorit,
+   geser ke kiri untuk hapus lalu tekan **Batal**.
+2. Profil › **Pengaturan**: ganti tema & urutan kontak, tutup aplikasi lalu buka lagi → pilihan tetap.
+3. Ikon grup di tab Kontak → buat grup, pilih grup di form kontak, hapus grup → anggota menjadi "Tanpa grup".
+4. Pengaturan › **Export CSV** / **Import CSV** (format kolom: `nama,telepon,email,alamat,favorit,grup`).
+5. **App Inspection › Database Inspector** → buka `katalog.db`, lihat tabel `kontak`, `grup`, view
+   `RingkasanGrup`, `kursus`, `artikel`, `remote_key`.
+6. Offline: jalankan `prodDebug` (API asli), buka Beranda & Artikel, nyalakan **mode pesawat**, lalu tarik untuk
+   refresh → Snackbar gagal, data tetap tampil; detail artikel yang pernah dimuat tetap bisa dibuka.
+   (Server tiruan flavor `dev` berjalan di dalam aplikasi, jadi tidak terpengaruh mode pesawat.)
+7. Upgrade tanpa kehilangan data: pasang APK versi baru di atas versi lama **tanpa uninstall** → kontak tetap ada.
+
 ## Menjalankan
 
 Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 37.
@@ -325,7 +449,8 @@ Cek mode gelap (Settings › Display › Dark theme) dan putar layar ke landscap
 layout list-detail.
 
 Mulai `sesi-3`, jalankan flavor `devDebug` lalu login dengan akun latihan `peserta@contoh.id` /
-`rahasia123`. Lihat aksi aplikasi di Logcat dengan filter `package:mine tag:KatalogKursus` (▶ mulai, ✓ berhasil, ✗ gagal),
+`rahasia123`. Mulai `sesi-4`, isi database bisa dilihat di **App Inspection › Database Inspector**.
+Lihat aksi aplikasi di Logcat dengan filter `package:mine tag:KatalogKursus` (▶ mulai, ✓ berhasil, ✗ gagal),
 detail request dengan filter `tag:OkHttp`, atau **App Inspection › Network Inspector**.
 
 ## Lisensi
