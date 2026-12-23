@@ -16,6 +16,7 @@ data class Kontak(
     val nama: String,
     val telepon: String,
     val email: String? = null,
+    val alamat: String? = null,
     val favorit: Boolean = false,
     val fotoPath: String? = null,
     val dibuat: Long = 0,

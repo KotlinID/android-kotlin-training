@@ -28,6 +28,8 @@ data class KontakEntity(
     val nama: String,
     val telepon: String,
     val email: String? = null,
+    /** Versi 2 (MIGRATION_1_2). */
+    val alamat: String? = null,
     @ColumnInfo(name = "is_favorit", defaultValue = "0") val favorit: Boolean = false,
     @ColumnInfo(name = "foto_path") val fotoPath: String? = null,
     /** Waktu dibuat (epoch millis) — dasar urutan "terbaru". */

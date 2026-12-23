@@ -79,8 +79,9 @@ android {
         // Sesi 4: Robolectric (test DAO & migrasi Room di JVM) butuh resource & asset Android.
         unitTests.isIncludeAndroidResources = true
     }
-    // Skema Room (schemas/*.json) dipakai MigrationTestHelper sebagai asset test (slide 43).
-    sourceSets.getByName("test").assets.directories.add("$projectDir/schemas")
+    // Skema Room (schemas/*.json) dibaca MigrationTestHelper dari assets (slide 43). Robolectric memakai
+    // assets varian aplikasi, bukan source set test → tambahkan hanya ke build type debug, tidak ikut release.
+    sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")
     buildFeatures {
         compose = true
         buildConfig = true

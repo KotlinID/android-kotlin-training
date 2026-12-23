@@ -37,6 +37,7 @@ data class FormKontakUiState(
     val nama: String = "",
     val telepon: String = "",
     val email: String = "",
+    val alamat: String = "",
     val errNama: Boolean = false,
     val errTelepon: String? = null,
     val errEmail: Boolean = false,
@@ -56,6 +57,7 @@ class FormKontakViewModel @Inject constructor(
     private val nama = handle.getStateFlow(KEY_NAMA, "")
     private val telepon = handle.getStateFlow(KEY_TELEPON, "")
     private val email = handle.getStateFlow(KEY_EMAIL, "")
+    private val alamat = handle.getStateFlow(KEY_ALAMAT, "")
 
     private data class Status(
         val dicek: Boolean = false,
@@ -77,6 +79,7 @@ class FormKontakViewModel @Inject constructor(
                     handle[KEY_NAMA] = k.nama
                     handle[KEY_TELEPON] = k.telepon
                     handle[KEY_EMAIL] = k.email.orEmpty()
+                    handle[KEY_ALAMAT] = k.alamat.orEmpty()
                     handle[KEY_TERMUAT] = true
                 }
             }
@@ -86,12 +89,13 @@ class FormKontakViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<FormKontakUiState> =
-        combine(nama, telepon, email, status) { n, t, e, s ->
+        combine(nama, telepon, email, alamat, status) { n, t, e, a, s ->
             FormKontakUiState(
                 modeEdit = kontakId != null,
                 nama = n,
                 telepon = t,
                 email = e,
+                alamat = a,
                 errNama = s.dicek && !ValidasiKontak.namaValid(n),
                 errTelepon = when {
                     s.dicek && !ValidasiKontak.teleponValid(t) -> ERR_FORMAT
@@ -116,6 +120,10 @@ class FormKontakViewModel @Inject constructor(
         handle[KEY_EMAIL] = value.trim()
     }
 
+    fun onAlamat(value: String) {
+        handle[KEY_ALAMAT] = value
+    }
+
     fun simpan() {
         if (status.value.menyimpan) return
         status.update { it.copy(dicek = true) }
@@ -129,7 +137,12 @@ class FormKontakViewModel @Inject constructor(
         viewModelScope.launch {
             status.update { it.copy(menyimpan = true) }
             val dasar = asli ?: Kontak(nama = n, telepon = t)
-            val kontak = dasar.copy(nama = n, telepon = ValidasiKontak.normalisasiTelepon(t), email = e)
+            val kontak = dasar.copy(
+                nama = n,
+                telepon = ValidasiKontak.normalisasiTelepon(t),
+                email = e,
+                alamat = alamat.value,
+            )
             when (val hasil = repo.simpan(kontak)) {
                 is AppResult.Ok -> status.update { it.copy(menyimpan = false, tersimpan = true) }
                 is AppResult.Err -> status.update {
@@ -145,6 +158,7 @@ class FormKontakViewModel @Inject constructor(
         private const val KEY_NAMA = "nama"
         private const val KEY_TELEPON = "telepon"
         private const val KEY_EMAIL = "email"
+        private const val KEY_ALAMAT = "alamat"
         private const val KEY_TERMUAT = "termuat"
     }
 }

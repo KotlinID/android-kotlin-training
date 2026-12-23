@@ -59,6 +59,7 @@ fun FormKontakRoute(
         onNama = viewModel::onNama,
         onTelepon = viewModel::onTelepon,
         onEmail = viewModel::onEmail,
+        onAlamat = viewModel::onAlamat,
         onSimpan = viewModel::simpan,
         onKembali = onKembali,
         modifier = modifier,
@@ -73,6 +74,7 @@ fun FormKontakScreen(
     onTelepon: (String) -> Unit,
     onEmail: (String) -> Unit,
     onSimpan: () -> Unit,
+    onAlamat: (String) -> Unit = {},
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -131,7 +133,16 @@ fun FormKontakScreen(
                 isError = state.errEmail,
                 supportingText = { if (state.errEmail) Text(stringResource(R.string.error_email)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = state.alamat,
+                onValueChange = onAlamat,
+                label = { Text(stringResource(R.string.label_alamat)) },
+                minLines = 2,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(

@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import id.my.jvm.katalogkursus.data.local.AppDatabase
+import id.my.jvm.katalogkursus.data.local.SEMUA_MIGRASI
 import id.my.jvm.katalogkursus.data.local.dao.KontakDao
 import javax.inject.Singleton
 
@@ -33,6 +34,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAMA)
+            .addMigrations(*SEMUA_MIGRASI)
             // Tanpa fallbackToDestructiveMigration: versi naik tanpa migrasi = crash saat development,
             // bukan data pengguna yang terhapus diam-diam (slide 45).
             .build()

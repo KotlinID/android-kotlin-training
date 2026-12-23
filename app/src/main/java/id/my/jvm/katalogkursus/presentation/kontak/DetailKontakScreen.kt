@@ -205,6 +205,13 @@ private fun IsiDetail(kontak: Kontak, modifier: Modifier = Modifier) {
                     leadingContent = { Icon(painterResource(R.drawable.ic_email), null) },
                 )
             }
+            kontak.alamat?.let {
+                ListItem(
+                    headlineContent = { Text(it) },
+                    overlineContent = { Text(stringResource(R.string.label_alamat)) },
+                    leadingContent = { Icon(painterResource(R.drawable.ic_home), null) },
+                )
+            }
         }
     }
 }

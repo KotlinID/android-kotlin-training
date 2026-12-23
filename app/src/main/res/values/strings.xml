@@ -140,6 +140,7 @@
     <string name="label_nama_kontak">Nama</string>
     <string name="label_telepon">Telepon</string>
     <string name="label_email_opsional">Email (opsional)</string>
+    <string name="label_alamat">Alamat</string>
     <string name="bantuan_telepon">8–15 digit, boleh diawali +</string>
     <string name="error_nama_kontak">Nama wajib diisi</string>
     <string name="error_telepon">Nomor harus 8–15 digit angka</string>
