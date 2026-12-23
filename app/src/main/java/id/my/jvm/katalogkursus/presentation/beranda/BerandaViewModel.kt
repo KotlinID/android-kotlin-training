@@ -4,17 +4,22 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.my.jvm.katalogkursus.domain.model.AppError
+import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.FilterKursus
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Urutan
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.domain.usecase.GetKursusAktifUseCase
+import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.
@@ -42,6 +47,13 @@ class BerandaViewModel @Inject constructor(
 
     private val filter = combine(kategori, query, urutan) { k, q, u -> FilterKursus(k, q, Urutan.valueOf(u)) }
 
+    private val _gagalSegar = Channel<AppError>(Channel.BUFFERED)
+
+    /** Error sinkron untuk Snackbar — data lama di Room tetap tampil (slide 68). */
+    val gagalSegar: Flow<AppError> = _gagalSegar.receiveAsFlow()
+
+    private val sinkron = combine(repository.menyegarkan, repository.terakhirSinkron(), ::Pair)
+
     val uiState: StateFlow<BerandaUiState> =
         combine(getKursusAktif(filter), repository.observeFavorit(), filter, cariAktif, terpilihId) { kursus, favorit, f, cari, terpilih ->
             BerandaUiState(
@@ -53,6 +65,9 @@ class BerandaViewModel @Inject constructor(
                 urutan = f.urutan,
                 terpilihId = terpilih,
             )
+        }.combine(sinkron) { state, (segar, waktu) ->
+            // Cache masih kosong & sedang sinkron pertama kali → tampilkan loading, bukan "kosong".
+            state.copy(isLoading = segar && waktu == null, menyegarkan = segar, terakhirSinkron = waktu)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -79,6 +94,13 @@ class BerandaViewModel @Inject constructor(
 
     fun onPilih(kursusId: Int?) {
         handle[KEY_TERPILIH] = kursusId
+    }
+
+    /** Pull-to-refresh: abaikan TTL. */
+    fun onRefresh() {
+        viewModelScope.launch {
+            (repository.refresh(paksa = true) as? AppResult.Err)?.let { _gagalSegar.send(it.error) }
+        }
     }
 
     fun onToggleFavorit(kursusId: Int) {

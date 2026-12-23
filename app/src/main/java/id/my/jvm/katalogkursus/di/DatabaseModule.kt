@@ -11,6 +11,8 @@ import id.my.jvm.katalogkursus.data.local.AppDatabase
 import id.my.jvm.katalogkursus.data.local.SEMUA_MIGRASI
 import id.my.jvm.katalogkursus.data.local.dao.GrupDao
 import id.my.jvm.katalogkursus.data.local.dao.KontakDao
+import id.my.jvm.katalogkursus.data.local.dao.KursusDao
+import id.my.jvm.katalogkursus.data.local.dao.SinkronMetaDao
 import javax.inject.Singleton
 
 /**
@@ -45,4 +47,10 @@ object DatabaseModule {
 
     @Provides
     fun provideGrupDao(db: AppDatabase): GrupDao = db.grupDao()
+
+    @Provides
+    fun provideKursusDao(db: AppDatabase): KursusDao = db.kursusDao()
+
+    @Provides
+    fun provideSinkronMetaDao(db: AppDatabase): SinkronMetaDao = db.sinkronMetaDao()
 }

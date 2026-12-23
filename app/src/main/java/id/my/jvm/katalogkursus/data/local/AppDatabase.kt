@@ -5,9 +5,14 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import id.my.jvm.katalogkursus.data.local.dao.GrupDao
 import id.my.jvm.katalogkursus.data.local.dao.KontakDao
+import id.my.jvm.katalogkursus.data.local.dao.KursusDao
+import id.my.jvm.katalogkursus.data.local.dao.SinkronMetaDao
 import id.my.jvm.katalogkursus.data.local.entity.GrupEntity
 import id.my.jvm.katalogkursus.data.local.entity.KontakEntity
+import id.my.jvm.katalogkursus.data.local.entity.KursusEntity
+import id.my.jvm.katalogkursus.data.local.entity.KursusFavoritEntity
 import id.my.jvm.katalogkursus.data.local.entity.RingkasanGrup
+import id.my.jvm.katalogkursus.data.local.entity.SinkronMeta
 
 /**
  * Created by IntelliJ IDEA.
@@ -27,19 +32,30 @@ import id.my.jvm.katalogkursus.data.local.entity.RingkasanGrup
  * - 1: tabel `kontak`
  * - 2: kolom `kontak.alamat` (MIGRATION_1_2, manual)
  * - 3: tabel `grup`, kolom `kontak.grup_id` + foreign key, view `RingkasanGrup` (AutoMigration, slide 46)
+ * - 4: cache katalog `kursus`, `kursus_favorit`, `sinkron_meta` (AutoMigration, offline-first slide 62–69)
  */
 @Database(
-    entities = [KontakEntity::class, GrupEntity::class],
+    entities = [
+        KontakEntity::class,
+        GrupEntity::class,
+        KursusEntity::class,
+        KursusFavoritEntity::class,
+        SinkronMeta::class,
+    ],
     views = [RingkasanGrup::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     // Room membandingkan schemas/2.json dan 3.json lalu membuat SQL migrasinya sendiri.
-    autoMigrations = [AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun kontakDao(): KontakDao
 
     abstract fun grupDao(): GrupDao
+
+    abstract fun kursusDao(): KursusDao
+
+    abstract fun sinkronMetaDao(): SinkronMetaDao
 
     companion object {
         const val NAMA = "katalog.db"

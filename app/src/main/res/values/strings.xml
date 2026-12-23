@@ -180,4 +180,16 @@
     </plurals>
     <string name="csv_diimpor">%1$d kontak diimpor, %2$d dilewati</string>
     <string name="csv_gagal">Gagal membaca atau menulis file</string>
+
+    <!-- Sesi 4: katalog offline-first -->
+    <string name="sinkron_belum">Belum pernah disinkronkan</string>
+    <string name="sinkron_baru_saja">Diperbarui baru saja</string>
+    <plurals name="sinkron_menit_lalu">
+        <item quantity="one">Diperbarui %d menit lalu</item>
+        <item quantity="other">Diperbarui %d menit lalu</item>
+    </plurals>
+    <plurals name="sinkron_jam_lalu">
+        <item quantity="one">Diperbarui %d jam lalu</item>
+        <item quantity="other">Diperbarui %d jam lalu</item>
+    </plurals>
 </resources>

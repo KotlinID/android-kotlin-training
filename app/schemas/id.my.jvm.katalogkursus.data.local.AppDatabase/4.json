@@ -1,0 +1,267 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 4,
+    "identityHash": "4ff2d00ced41de14b4c5ba93e3c99040",
+    "entities": [
+      {
+        "tableName": "kontak",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nama` TEXT NOT NULL, `telepon` TEXT NOT NULL, `email` TEXT, `alamat` TEXT, `is_favorit` INTEGER NOT NULL DEFAULT 0, `foto_path` TEXT, `grup_id` INTEGER, `dibuat` INTEGER NOT NULL, FOREIGN KEY(`grup_id`) REFERENCES `grup`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "telepon",
+            "columnName": "telepon",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "alamat",
+            "columnName": "alamat",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "favorit",
+            "columnName": "is_favorit",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "fotoPath",
+            "columnName": "foto_path",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "grupId",
+            "columnName": "grup_id",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "dibuat",
+            "columnName": "dibuat",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_kontak_telepon",
+            "unique": true,
+            "columnNames": [
+              "telepon"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_kontak_telepon` ON `${TABLE_NAME}` (`telepon`)"
+          },
+          {
+            "name": "index_kontak_nama",
+            "unique": false,
+            "columnNames": [
+              "nama"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_kontak_nama` ON `${TABLE_NAME}` (`nama`)"
+          },
+          {
+            "name": "index_kontak_grup_id",
+            "unique": false,
+            "columnNames": [
+              "grup_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_kontak_grup_id` ON `${TABLE_NAME}` (`grup_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "grup",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "grup_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "grup",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nama` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nama",
+            "columnName": "nama",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_grup_nama",
+            "unique": true,
+            "columnNames": [
+              "nama"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_grup_nama` ON `${TABLE_NAME}` (`nama`)"
+          }
+        ]
+      },
+      {
+        "tableName": "kursus",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `judul` TEXT NOT NULL, `kategori` TEXT NOT NULL, `jumlah_materi` INTEGER NOT NULL, `level` TEXT NOT NULL, `harga` INTEGER NOT NULL, `harga_normal` INTEGER NOT NULL, `peserta` INTEGER NOT NULL, `deskripsi` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "judul",
+            "columnName": "judul",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kategori",
+            "columnName": "kategori",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "jumlahMateri",
+            "columnName": "jumlah_materi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "harga",
+            "columnName": "harga",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "hargaNormal",
+            "columnName": "harga_normal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "peserta",
+            "columnName": "peserta",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deskripsi",
+            "columnName": "deskripsi",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "kursus_favorit",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kursus_id` INTEGER NOT NULL, PRIMARY KEY(`kursus_id`))",
+        "fields": [
+          {
+            "fieldPath": "kursusId",
+            "columnName": "kursus_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "kursus_id"
+          ]
+        }
+      },
+      {
+        "tableName": "sinkron_meta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`kunci` TEXT NOT NULL, `waktu` INTEGER NOT NULL, PRIMARY KEY(`kunci`))",
+        "fields": [
+          {
+            "fieldPath": "kunci",
+            "columnName": "kunci",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "waktu",
+            "columnName": "waktu",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "kunci"
+          ]
+        }
+      }
+    ],
+    "views": [
+      {
+        "viewName": "RingkasanGrup",
+        "createSql": "CREATE VIEW `${VIEW_NAME}` AS SELECT g.id AS grupId, g.nama AS namaGrup, COUNT(k.id) AS jumlah\n    FROM grup g LEFT JOIN kontak k ON k.grup_id = g.id\n    GROUP BY g.id"
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '4ff2d00ced41de14b4c5ba93e3c99040')"
+    ]
+  }
+}

@@ -75,19 +75,25 @@ class MigrasiTest {
     }
 
     @Test
-    fun `pengguna versi 1 langsung naik ke versi 3`() {
+    fun `pengguna versi 1 langsung naik ke versi terbaru`() {
         helper.createDatabase(DB, 1).use { db ->
             db.execSQL("INSERT INTO kontak (nama, telepon, is_favorit, dibuat) VALUES ('Agil', '0812345678', 0, 1)")
         }
-        helper.runMigrationsAndValidate(DB, 3, true, *SEMUA_MIGRASI).use { db ->
+        // 1→2 manual, 2→3 & 3→4 otomatis; hasil akhir divalidasi terhadap schemas/<terbaru>.json.
+        helper.runMigrationsAndValidate(DB, VERSI_TERBARU, true, *SEMUA_MIGRASI).use { db ->
             db.query("SELECT COUNT(*) FROM kontak").use { c ->
                 c.moveToFirst()
                 assertEquals(1, c.getInt(0))
+            }
+            db.query("SELECT COUNT(*) FROM kursus").use { c ->
+                c.moveToFirst()
+                assertEquals(0, c.getInt(0)) // cache katalog baru dibuat, kosong
             }
         }
     }
 
     private companion object {
         const val DB = "migrasi-test.db"
+        const val VERSI_TERBARU = 4
     }
 }

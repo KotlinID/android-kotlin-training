@@ -24,29 +24,37 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import id.my.jvm.katalogkursus.BuildConfig
 import id.my.jvm.katalogkursus.R
-import id.my.jvm.katalogkursus.presentation.components.EnvironmentBadge
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Urutan
+import id.my.jvm.katalogkursus.presentation.components.EnvironmentBadge
 import id.my.jvm.katalogkursus.presentation.components.KartuKursus
 import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
+import kotlinx.coroutines.delay
 
 /**
  * Created by IntelliJ IDEA.
@@ -66,6 +74,7 @@ data class BerandaActions(
     val onToggleCari: () -> Unit = {},
     val onUrutan: (Urutan) -> Unit = {},
     val onKlikKursus: (Kursus) -> Unit = {},
+    val onRefresh: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,12 +84,14 @@ fun BerandaScreen(
     actions: BerandaActions,
     modifier: Modifier = Modifier,
     showTerpilih: Boolean = false,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     // Visibilitas bottom sheet hanya urusan tampilan, cukup disimpan di UI.
     var sheetUrutan by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -125,14 +136,22 @@ fun BerandaScreen(
                 terpilih = state.kategori,
                 onPilih = actions.onKategori,
             )
+            InfoSinkron(state.terakhirSinkron)
             if (state.isLoading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {
-                DaftarKursus(
-                    daftar = state.kursus,
-                    onKlikKursus = actions.onKlikKursus,
-                    terpilihId = if (showTerpilih) state.terpilihId else null,
-                )
+                // Sesi 4: tarik ke bawah untuk sinkron paksa; data lama tetap tampil selama & setelah gagal.
+                PullToRefreshBox(
+                    isRefreshing = state.menyegarkan,
+                    onRefresh = actions.onRefresh,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    DaftarKursus(
+                        daftar = state.kursus,
+                        onKlikKursus = actions.onKlikKursus,
+                        terpilihId = if (showTerpilih) state.terpilihId else null,
+                    )
+                }
             }
         }
     }
@@ -148,6 +167,35 @@ fun BerandaScreen(
             )
         }
     }
+}
+
+/** "Diperbarui 5 menit lalu" (slide 69). Dihitung ulang tiap menit selama layar tampil. */
+@Composable
+private fun InfoSinkron(terakhir: Long?, modifier: Modifier = Modifier) {
+    var sekarang by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(terakhir) {
+        while (true) {
+            sekarang = System.currentTimeMillis()
+            delay(60_000)
+        }
+    }
+    val teks = when {
+        terakhir == null -> stringResource(R.string.sinkron_belum)
+        else -> {
+            val menit = ((sekarang - terakhir).coerceAtLeast(0) / 60_000).toInt()
+            when {
+                menit < 1 -> stringResource(R.string.sinkron_baru_saja)
+                menit < 60 -> pluralStringResource(R.plurals.sinkron_menit_lalu, menit, menit)
+                else -> pluralStringResource(R.plurals.sinkron_jam_lalu, menit / 60, menit / 60)
+            }
+        }
+    }
+    Text(
+        teks,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(horizontal = 16.dp),
+    )
 }
 
 @Composable

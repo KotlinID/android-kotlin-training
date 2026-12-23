@@ -25,6 +25,10 @@ data class BerandaUiState(
     val cariAktif: Boolean = false,
     val urutan: Urutan = Urutan.JUDUL,
     val terpilihId: Int? = null,
+    /** Sesi 4: sinkron katalog sedang berjalan (pull-to-refresh / revalidasi latar). */
+    val menyegarkan: Boolean = false,
+    /** Waktu sinkron terakhir (epoch millis); null = belum pernah. */
+    val terakhirSinkron: Long? = null,
 ) {
     val terpilih: Kursus?
         get() = kursus.firstOrNull { it.id == terpilihId }

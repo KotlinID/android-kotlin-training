@@ -6,18 +6,23 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.presentation.components.pesanRes
 import id.my.jvm.katalogkursus.presentation.detail.DetailKursusScreen
 
 /**
@@ -46,6 +51,13 @@ fun BerandaRoute(
     viewModel: BerandaViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    LaunchedEffect(Unit) {
+        viewModel.gagalSegar.collect { error ->
+            snackbar.showSnackbar(resources.getString(R.string.refresh_gagal, resources.getString(error.pesanRes())))
+        }
+    }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val tablet = maxWidth >= LEBAR_TABLET
@@ -55,16 +67,18 @@ fun BerandaRoute(
             onToggleCari = viewModel::onToggleCari,
             onUrutan = viewModel::onUrutan,
             onKlikKursus = { if (tablet) viewModel.onPilih(it.id) else onBukaDetail(it.id) },
+            onRefresh = viewModel::onRefresh,
         )
 
         if (!tablet) {
-            BerandaScreen(state = state, actions = actions)
+            BerandaScreen(state = state, actions = actions, snackbar = snackbar)
         } else {
             Row(Modifier.fillMaxSize()) {
                 BerandaScreen(
                     state = state,
                     actions = actions,
                     showTerpilih = true,
+                    snackbar = snackbar,
                     modifier = Modifier.weight(0.45f),
                 )
                 VerticalDivider()
