@@ -37,11 +37,13 @@ import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
 import id.my.jvm.katalogkursus.presentation.login.LoginRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarPeserta
 import id.my.jvm.katalogkursus.presentation.navigation.Detail
 import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import id.my.jvm.katalogkursus.presentation.navigation.Login
 import id.my.jvm.katalogkursus.presentation.navigation.Profil
+import id.my.jvm.katalogkursus.presentation.peserta.PesertaRoute
 import id.my.jvm.katalogkursus.presentation.profil.ProfilRoute
 import kotlinx.coroutines.launch
 
@@ -135,13 +137,18 @@ fun KatalogApp(
                 BerandaRoute(
                     onBukaDetail = { id -> nav.navigate(Detail(id)) },
                     onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },
                 )
             }
             composable<Detail> {
                 DetailRoute(
                     onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
+                    onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },
                     onKembali = nav::navigateUp,
                 )
+            }
+            composable<DaftarPeserta> {
+                PesertaRoute(onKembali = nav::navigateUp)
             }
             composable<FormPendaftaran> {
                 FormPendaftaranRoute(

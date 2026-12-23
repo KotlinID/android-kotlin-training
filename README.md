@@ -182,10 +182,13 @@ dari `sesi-2`. Sesuai slide 97: **ViewModel & UI Sesi 2 dipakai ulang** — `Fak
 - **Kursus dari API**: katalog dimuat sekali (`Mutex`) dan di-cache di memori, `retryWhen` dengan
   exponential backoff untuk error jaringan; pendaftaran `POST /kursus/{id}/pendaftaran`
   (409 → "Email ini sudah terdaftar").
+- **Peserta kursus**: tombol **Lihat peserta** di Detail kursus membuka layar Peserta dari
+  `GET /kursus/{id}/pendaftaran` (Bearer, `PesertaPagingSource`), terbaru lebih dulu dengan jumlah total
+  dari `meta.total`. Logcat `KatalogKursus` hanya mencatat id kursus, halaman & jumlah item.
 - **Keamanan**: HTTPS di `prod`; cleartext hanya diizinkan di flavor `dev` untuk `10.0.2.2`/`localhost`
   (`src/dev/res/xml/network_security_config.xml`). Token disimpan di memori (Sesi 4: DataStore terenkripsi).
 - **Unit test**: `safeCall` & redaksi log, `AuthInterceptor` + `TokenAuthenticator` dengan **MockWebServer**,
-  `ArtikelPagingSource` dengan `TestPager`, `KursusRepositoryImpl`, dan `LoginViewModel` dengan fake repository.
+  `ArtikelPagingSource` & `PesertaPagingSource` dengan `TestPager`, `KursusRepositoryImpl`, dan `LoginViewModel` dengan fake repository.
 
 ### Endpoint (slide 98)
 
@@ -199,6 +202,7 @@ dari `sesi-2`. Sesuai slide 97: **ViewModel & UI Sesi 2 dipakai ulang** — `Fak
 | GET | `/artikel/{id}` | Bearer | detail artikel |
 | GET | `/kursus` | – | katalog kursus |
 | POST | `/kursus/{id}/pendaftaran` | – | 201, 404, 409 |
+| GET | `/kursus/{id}/pendaftaran?page=&size=` | Bearer | peserta kursus, `{data, meta}`; 404 |
 
 ### Server tiruan (flavor `dev`)
 

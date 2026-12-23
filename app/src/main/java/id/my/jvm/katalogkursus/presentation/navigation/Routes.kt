@@ -28,6 +28,9 @@ data class Detail(val kursusId: Int)
 data class FormPendaftaran(val kursusId: Int)
 
 @Serializable
+data class DaftarPeserta(val kursusId: Int)
+
+@Serializable
 object Profil
 
 @Serializable

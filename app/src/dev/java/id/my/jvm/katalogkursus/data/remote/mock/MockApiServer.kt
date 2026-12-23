@@ -10,14 +10,19 @@ import id.my.jvm.katalogkursus.data.remote.dto.ErrorDto
 import id.my.jvm.katalogkursus.data.remote.dto.LoginRequest
 import id.my.jvm.katalogkursus.data.remote.dto.Meta
 import id.my.jvm.katalogkursus.data.remote.dto.PendaftaranRequest
+import id.my.jvm.katalogkursus.data.remote.dto.PesertaDto
 import id.my.jvm.katalogkursus.data.remote.dto.ProfilDto
 import id.my.jvm.katalogkursus.data.remote.dto.RefreshRequest
 import id.my.jvm.katalogkursus.data.remote.dto.TokenResponse
 import id.my.jvm.katalogkursus.util.KatalogLog
 import java.net.InetAddress
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +75,8 @@ class MockApiServer @Inject constructor(
     private val accessTokens = ConcurrentHashMap<String, Sesi>()
     private val refreshTokens = ConcurrentHashMap<String, Int>() // refresh token → id akun
     private val pendaftaran = ConcurrentHashMap.newKeySet<String>() // "kursusId|email"
+    private val peserta = CopyOnWriteArrayList<Pair<Int, PesertaDto>>() // kursusId → peserta, urutan daftar
+    private val idPeserta = AtomicLong()
 
     @Volatile
     private var url: HttpUrl? = null
@@ -113,6 +120,9 @@ class MockApiServer @Inject constructor(
             method == "GET" && path == "/kursus" -> ok(ApiResponse(data = MockData.kursus))
             method == "POST" && path.matches(Regex("/kursus/\\d+/pendaftaran")) ->
                 daftarKursus(path.split('/')[2].toInt(), request.body.readUtf8())
+            method == "GET" && path.matches(Regex("/kursus/\\d+/pendaftaran")) -> terproteksi(request) {
+                daftarPeserta(path.split('/')[2].toInt(), url)
+            }
             else -> error(404, "TIDAK_DITEMUKAN", "Endpoint $method $path tidak ada")
         }.setHeadersDelay(LATENSI_MS, TimeUnit.MILLISECONDS)
     }
@@ -159,8 +169,29 @@ class MockApiServer @Inject constructor(
             MockData.kursus.none { it.id == kursusId } -> error(404, "TIDAK_DITEMUKAN", "Kursus tidak ditemukan")
             !pendaftaran.add("$kursusId|${req.email.lowercase()}") ->
                 error(409, "SUDAH_TERDAFTAR", "Email sudah terdaftar di kursus ini")
-            else -> MockResponse().setResponseCode(201)
+            else -> {
+                val dto = PesertaDto(
+                    id = idPeserta.incrementAndGet(),
+                    nama = req.nama.trim(),
+                    email = req.email.trim().lowercase(),
+                    level = req.level,
+                    terdaftarPada = Instant.now().truncatedTo(ChronoUnit.SECONDS).toString(),
+                )
+                peserta += kursusId to dto
+                MockResponse().setResponseCode(201)
+            }
         }
+    }
+
+    /** Sama seperti server asli: terbaru lebih dulu, `size` 1–50, 404 bila kursus tidak ada. */
+    private fun daftarPeserta(kursusId: Int, url: HttpUrl): MockResponse {
+        if (MockData.kursus.none { it.id == kursusId }) return error(404, "TIDAK_DITEMUKAN", "Kursus tidak ditemukan")
+        val page = url.queryParameter("page")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+        val size = url.queryParameter("size")?.toIntOrNull()?.coerceIn(1, 50) ?: 10
+        val hasil = peserta.filter { it.first == kursusId }.map { it.second }.reversed()
+        val totalPages = maxOf(1, (hasil.size + size - 1) / size)
+        val data = hasil.drop((page - 1) * size).take(size)
+        return ok(ApiResponse(data = data, meta = Meta(page = page, totalPages = totalPages, total = hasil.size)))
     }
 
     /** Endpoint yang butuh `Authorization: Bearer <access token>` yang masih berlaku. */

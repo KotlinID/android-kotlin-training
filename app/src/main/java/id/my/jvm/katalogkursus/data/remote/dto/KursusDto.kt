@@ -34,3 +34,14 @@ data class PendaftaranRequest(
     val email: String,
     val level: String,
 )
+
+/** Satu baris `GET /kursus/{id}/pendaftaran` (butuh Bearer). */
+@Serializable
+data class PesertaDto(
+    val id: Long,
+    val nama: String = "",
+    val email: String = "",
+    val level: String = "",
+    /** ISO-8601 UTC, mis. "2026-12-23T08:15:00Z". */
+    @SerialName("terdaftar_pada") val terdaftarPada: String? = null,
+)

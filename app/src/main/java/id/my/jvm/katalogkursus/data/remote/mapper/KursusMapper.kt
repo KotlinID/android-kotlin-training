@@ -2,8 +2,11 @@ package id.my.jvm.katalogkursus.data.remote.mapper
 
 import id.my.jvm.katalogkursus.data.remote.dto.KursusDto
 import id.my.jvm.katalogkursus.data.remote.dto.PendaftaranRequest
+import id.my.jvm.katalogkursus.data.remote.dto.PesertaDto
 import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Pendaftaran
+import id.my.jvm.katalogkursus.domain.model.Peserta
+import java.time.Instant
 
 /**
  * Created by IntelliJ IDEA.
@@ -30,3 +33,11 @@ fun KursusDto.toDomain(): Kursus = Kursus(
 )
 
 fun Pendaftaran.toRequest(): PendaftaranRequest = PendaftaranRequest(nama = nama, email = email, level = level)
+
+fun PesertaDto.toDomain(): Peserta = Peserta(
+    id = id,
+    nama = nama,
+    email = email,
+    level = level,
+    terdaftarPada = terdaftarPada?.let { runCatching { Instant.parse(it) }.getOrNull() },
+)

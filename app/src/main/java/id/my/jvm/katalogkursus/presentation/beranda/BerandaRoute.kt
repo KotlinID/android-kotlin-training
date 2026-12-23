@@ -42,6 +42,7 @@ private val LEBAR_TABLET = 600.dp
 fun BerandaRoute(
     onBukaDetail: (kursusId: Int) -> Unit,
     onDaftar: (kursusId: Int) -> Unit,
+    onLihatPeserta: (kursusId: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BerandaViewModel = hiltViewModel(),
 ) {
@@ -82,6 +83,7 @@ fun BerandaRoute(
                             favorit = kursus.id in state.favorit,
                             onToggleFavorit = { viewModel.onToggleFavorit(kursus.id) },
                             onDaftar = { onDaftar(kursus.id) },
+                            onLihatPeserta = { onLihatPeserta(kursus.id) },
                         )
                     }
                 }

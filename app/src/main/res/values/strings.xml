@@ -103,4 +103,9 @@
     <string name="gagal_muat_halaman">Gagal memuat halaman berikutnya</string>
     <string name="refresh_gagal">Gagal memperbarui: %1$s</string>
     <string name="banner_offline">Anda sedang offline. Menampilkan data terakhir.</string>
+    <!-- Peserta kursus (#58) -->
+    <string name="judul_peserta">Peserta</string>
+    <string name="tombol_lihat_peserta">Lihat peserta</string>
+    <string name="peserta_kosong">Belum ada peserta di kursus ini</string>
+    <string name="info_terdaftar">Terdaftar %1$s</string>
 </resources>
