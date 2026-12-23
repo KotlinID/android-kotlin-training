@@ -39,3 +39,13 @@ data class DetailArtikel(val artikelId: Int)
 // Sesi 4
 @Serializable
 object Pengaturan
+
+@Serializable
+object DaftarKontak
+
+@Serializable
+data class DetailKontak(val kontakId: Long)
+
+/** kontakId null = tambah kontak baru, selain itu edit (slide 92). */
+@Serializable
+data class FormKontak(val kontakId: Long? = null)

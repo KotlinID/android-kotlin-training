@@ -114,4 +114,39 @@
     <string name="pengaturan_urutan_kontak">Urutan kontak</string>
     <string name="urutan_kontak_nama">Nama (A–Z)</string>
     <string name="urutan_kontak_terbaru">Terbaru ditambahkan</string>
+
+    <!-- Sesi 4: Contact Management (Room) -->
+    <string name="tab_kontak">Kontak</string>
+    <string name="judul_kontak">Kontak</string>
+    <string name="judul_tambah_kontak">Tambah kontak</string>
+    <string name="judul_edit_kontak">Edit kontak</string>
+    <string name="judul_detail_kontak">Detail kontak</string>
+    <string name="cari_kontak">Cari nama atau nomor</string>
+    <string name="cd_hapus_pencarian">Hapus pencarian</string>
+    <string name="cd_urutkan_kontak">Urutkan kontak</string>
+    <string name="cd_tambah_kontak">Tambah kontak</string>
+    <string name="cd_hapus_kontak">Hapus kontak</string>
+    <string name="cd_edit_kontak">Edit kontak</string>
+    <string name="filter_favorit">Favorit</string>
+    <string name="jumlah_kontak">%1$d kontak</string>
+    <string name="kontak_kosong">Belum ada kontak. Tekan + untuk menambah.</string>
+    <string name="kontak_tidak_cocok">Tidak ada kontak yang cocok.</string>
+    <string name="kontak_tidak_ditemukan">Kontak tidak ditemukan atau sudah dihapus.</string>
+    <string name="kontak_dihapus">Kontak dihapus</string>
+    <string name="kontak_tersimpan">Kontak disimpan</string>
+    <string name="tombol_batal">Batal</string>
+    <string name="tombol_hapus">Hapus</string>
+    <string name="tombol_simpan">Simpan</string>
+    <string name="label_nama_kontak">Nama</string>
+    <string name="label_telepon">Telepon</string>
+    <string name="label_email_opsional">Email (opsional)</string>
+    <string name="bantuan_telepon">8–15 digit, boleh diawali +</string>
+    <string name="error_nama_kontak">Nama wajib diisi</string>
+    <string name="error_telepon">Nomor harus 8–15 digit angka</string>
+    <string name="aksi_telepon">Telepon</string>
+    <string name="aksi_whatsapp">WhatsApp</string>
+    <string name="aksi_email">Email</string>
+    <string name="tidak_ada_aplikasi">Tidak ada aplikasi untuk membuka ini</string>
+    <string name="dialog_hapus_kontak_judul">Hapus kontak?</string>
+    <string name="dialog_hapus_kontak_isi">%1$s akan dihapus dari perangkat ini.</string>
 </resources>

@@ -35,7 +35,14 @@ import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
 import id.my.jvm.katalogkursus.presentation.detail.DetailRoute
 import id.my.jvm.katalogkursus.presentation.form.FormPendaftaranRoute
 import id.my.jvm.katalogkursus.presentation.login.LoginRoute
+import id.my.jvm.katalogkursus.presentation.kontak.DaftarKontakRoute
+import id.my.jvm.katalogkursus.presentation.kontak.KONTAK_TERSIMPAN
+import id.my.jvm.katalogkursus.presentation.kontak.DetailKontakRoute
+import id.my.jvm.katalogkursus.presentation.kontak.FormKontakRoute
 import id.my.jvm.katalogkursus.presentation.navigation.Beranda
+import id.my.jvm.katalogkursus.presentation.navigation.DaftarKontak
+import id.my.jvm.katalogkursus.presentation.navigation.DetailKontak
+import id.my.jvm.katalogkursus.presentation.navigation.FormKontak
 import id.my.jvm.katalogkursus.presentation.navigation.DaftarArtikel
 import id.my.jvm.katalogkursus.presentation.navigation.Detail
 import id.my.jvm.katalogkursus.presentation.navigation.DetailArtikel
@@ -62,6 +69,7 @@ import kotlinx.coroutines.launch
 private enum class Tab(val route: Any, @param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
     BERANDA(Beranda, R.string.tab_beranda, R.drawable.ic_home),
     ARTIKEL(DaftarArtikel, R.string.tab_artikel, R.drawable.ic_article),
+    KONTAK(DaftarKontak, R.string.tab_kontak, R.drawable.ic_contacts),
     PROFIL(Profil, R.string.tab_profil, R.drawable.ic_person),
 }
 
@@ -173,6 +181,36 @@ fun KatalogApp(
             }
             composable<Pengaturan> {
                 PengaturanRoute(onKembali = nav::navigateUp)
+            }
+            composable<DaftarKontak> { entry ->
+                // remember: getStateFlow membuat objek baru tiap recomposition → effect pembacanya akan restart.
+                val tersimpan = remember(entry) { entry.savedStateHandle.getStateFlow(KONTAK_TERSIMPAN, false) }
+                DaftarKontakRoute(
+                    onBuka = { id -> nav.navigate(DetailKontak(id)) },
+                    onTambah = { nav.navigate(FormKontak()) },
+                    tersimpan = tersimpan,
+                    onTersimpanDitampilkan = { entry.savedStateHandle[KONTAK_TERSIMPAN] = false },
+                )
+            }
+            composable<DetailKontak> {
+                DetailKontakRoute(
+                    onEdit = { id -> nav.navigate(FormKontak(id)) },
+                    onKembali = nav::navigateUp,
+                )
+            }
+            composable<FormKontak> {
+                FormKontakRoute(
+                    onSelesai = {
+                        val sebelumnya = nav.previousBackStackEntry
+                        if (sebelumnya?.destination?.hasRoute<DaftarKontak>() == true) {
+                            sebelumnya.savedStateHandle[KONTAK_TERSIMPAN] = true
+                        } else {
+                            scope.launch { snackbar.showSnackbar(resources.getString(R.string.kontak_tersimpan)) }
+                        }
+                        nav.navigateUp()
+                    },
+                    onKembali = nav::navigateUp,
+                )
             }
         }
     }
