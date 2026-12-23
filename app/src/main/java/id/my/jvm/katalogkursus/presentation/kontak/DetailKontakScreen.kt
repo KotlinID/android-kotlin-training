@@ -4,8 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -173,21 +173,25 @@ private fun IsiDetail(kontak: Kontak, namaGrup: String?, modifier: Modifier = Mo
     ) {
         AvatarKontak(kontak.nama, ukuran = 96)
         Text(kontak.nama, style = MaterialTheme.typography.headlineSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // FlowRow: tombol pindah ke baris berikutnya bila tidak muat (3 tombol di layar sempit/huruf besar).
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             FilledTonalButton(onClick = { buka(Intent(Intent.ACTION_DIAL, "tel:${kontak.telepon}".toUri())) }) {
                 Icon(painterResource(R.drawable.ic_call), null)
-                Text(stringResource(R.string.aksi_telepon), Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.aksi_telepon), Modifier.padding(start = 6.dp), maxLines = 1, softWrap = false)
             }
             FilledTonalButton(onClick = {
                 buka(Intent(Intent.ACTION_VIEW, "https://wa.me/${ValidasiKontak.nomorWhatsApp(kontak.telepon)}".toUri()))
             }) {
                 Icon(painterResource(R.drawable.ic_chat), null)
-                Text(stringResource(R.string.aksi_whatsapp), Modifier.padding(start = 6.dp))
+                Text(stringResource(R.string.aksi_whatsapp), Modifier.padding(start = 6.dp), maxLines = 1, softWrap = false)
             }
             if (kontak.email != null) {
                 FilledTonalButton(onClick = { buka(Intent(Intent.ACTION_SENDTO, "mailto:${kontak.email}".toUri())) }) {
                     Icon(painterResource(R.drawable.ic_email), null)
-                    Text(stringResource(R.string.aksi_email), Modifier.padding(start = 6.dp))
+                    Text(stringResource(R.string.aksi_email), Modifier.padding(start = 6.dp), maxLines = 1, softWrap = false)
                 }
             }
         }
