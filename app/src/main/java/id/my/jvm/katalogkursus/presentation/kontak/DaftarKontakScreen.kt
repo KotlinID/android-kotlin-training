@@ -31,10 +31,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -265,7 +266,11 @@ private fun BarisKontakSwipe(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val swipe = rememberSwipeToDismissBoxState()
+    // remember, BUKAN rememberSwipeToDismissBoxState() (rememberSaveable): LazyColumn menyimpan state saveable
+    // per key item. Saat kontak dipulihkan lewat "Batal", state lama (EndToStart) ikut kembali dan
+    // onDismiss terpanggil lagi → kontak terhapus dua kali.
+    val ambang = SwipeToDismissBoxDefaults.positionalThreshold
+    val swipe = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, ambang) }
     SwipeToDismissBox(
         state = swipe,
         modifier = modifier,
