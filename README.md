@@ -26,6 +26,7 @@ git checkout sesi-4   # pindah ke hasil sesi lain
 | Slide Sesi 4 — Local Database & Data Persistence | [`docs/sesi-4-local-database-dan-data-persistence.pptx`](docs/sesi-4-local-database-dan-data-persistence.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
+| Panduan step-by-step Sesi 4 (kode kunci, screenshot, skema database, Logcat, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-4.pdf`](docs/step-by-step-katalog-kursus-sesi-4.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
@@ -414,6 +415,10 @@ UI --observe--> Repository --Flow--> Room (single source of truth) <--tulis-- AP
 | Artikel offline: Paging 3 `RemoteMediator` + `remote_key` | #51 |
 | Aturan Auto Backup & hapus semua data lokal | #52 |
 | Slide & README Sesi 4 | #53 |
+| PDF step-by-step Sesi 4 di `docs/` | #54 |
+| Slide Sesi 4 diperbarui sesuai implementasi | #55 |
+| Fix tombol aksi Detail kontak terlipat (`FlowRow`) | #56 |
+| Fix kontak terhapus lagi setelah Batal (state geser tidak saveable) | #57 |
 
 ### Mencoba fitur Sesi 4
 
