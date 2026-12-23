@@ -1,13 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
-   See https://developer.android.com/guide/topics/data/autobackup
-   for details.
-   Note: This file is ignored for devices older than API 31
-   See https://developer.android.com/about/versions/12/backup-restore
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sesi 4 (slide 82): aturan Auto Backup untuk Android 11 ke bawah (API ≤ 30).
+    Isinya sama dengan data_extraction_rules.xml (yang dipakai Android 12+).
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <include domain="database" path="katalog.db" />
+    <include domain="database" path="katalog.db-wal" />
+    <include domain="file" path="datastore/pengaturan.preferences_pb" />
 </full-backup-content>

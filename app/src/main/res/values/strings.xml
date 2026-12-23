@@ -192,4 +192,12 @@
         <item quantity="one">Diperbarui %d jam lalu</item>
         <item quantity="other">Diperbarui %d jam lalu</item>
     </plurals>
+
+    <!-- Sesi 4: privasi & data lokal (slide 80–85) -->
+    <string name="pengaturan_privasi">Privasi</string>
+    <string name="pengaturan_privasi_info">Kontak, grup, cache katalog dan artikel, serta pengaturan tersimpan di perangkat ini dan ikut Auto Backup. Password tidak pernah disimpan.</string>
+    <string name="tombol_hapus_data_lokal">Hapus semua data lokal</string>
+    <string name="dialog_hapus_data_judul">Hapus semua data lokal?</string>
+    <string name="dialog_hapus_data_isi">Semua kontak, grup, favorit, cache katalog dan artikel, serta pengaturan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="data_lokal_dihapus">Semua data lokal dihapus</string>
 </resources>

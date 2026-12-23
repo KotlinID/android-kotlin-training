@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -25,11 +26,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -49,6 +54,7 @@ import id.my.jvm.katalogkursus.domain.model.Pengaturan
 import id.my.jvm.katalogkursus.domain.model.Tema
 import id.my.jvm.katalogkursus.domain.model.UrutanKontak
 import id.my.jvm.katalogkursus.domain.repository.CsvRepository
+import id.my.jvm.katalogkursus.domain.repository.DataLokalRepository
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import javax.inject.Inject
@@ -77,12 +83,14 @@ sealed interface PesanCsv {
     data class Diekspor(val jumlah: Int) : PesanCsv
     data class Diimpor(val diimpor: Int, val dilewati: Int) : PesanCsv
     data object Gagal : PesanCsv
+    data object DataDihapus : PesanCsv
 }
 
 @HiltViewModel
 class PengaturanViewModel @Inject constructor(
     private val setting: SettingRepository,
     private val csv: CsvRepository,
+    private val dataLokal: DataLokalRepository,
 ) : ViewModel() {
 
     private val _sibuk = MutableStateFlow(false)
@@ -103,6 +111,11 @@ class PengaturanViewModel @Inject constructor(
             is AppResult.Ok -> PesanCsv.Diimpor(hasil.data.diimpor, hasil.data.dilewati)
             is AppResult.Err -> PesanCsv.Gagal
         }
+    }
+
+    fun hapusSemuaData() = jalankan {
+        dataLokal.hapusSemua()
+        PesanCsv.DataDihapus
     }
 
     private fun jalankan(blok: suspend () -> PesanCsv) {
@@ -136,6 +149,24 @@ fun PengaturanRoute(
     val sibuk by viewModel.sibuk.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    var konfirmasiHapus by rememberSaveable { mutableStateOf(false) }
+
+    if (konfirmasiHapus) {
+        AlertDialog(
+            onDismissRequest = { konfirmasiHapus = false },
+            title = { Text(stringResource(R.string.dialog_hapus_data_judul)) },
+            text = { Text(stringResource(R.string.dialog_hapus_data_isi)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    konfirmasiHapus = false
+                    viewModel.hapusSemuaData()
+                }) { Text(stringResource(R.string.tombol_hapus), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { konfirmasiHapus = false }) { Text(stringResource(R.string.tombol_batal)) }
+            },
+        )
+    }
 
     // Storage Access Framework (slide 22, 97): pengguna memilih lokasi file, aplikasi tidak butuh izin storage.
     val pilihTujuanEkspor = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
@@ -151,6 +182,7 @@ fun PengaturanRoute(
                 is PesanCsv.Diekspor -> resources.getQuantityString(R.plurals.csv_diekspor, p.jumlah, p.jumlah)
                 is PesanCsv.Diimpor -> resources.getString(R.string.csv_diimpor, p.diimpor, p.dilewati)
                 PesanCsv.Gagal -> resources.getString(R.string.csv_gagal)
+                PesanCsv.DataDihapus -> resources.getString(R.string.data_lokal_dihapus)
             }
             snackbar.showSnackbar(teks)
         }
@@ -183,6 +215,16 @@ fun PengaturanRoute(
                 }
             }
             if (sibuk) LinearProgressIndicator(Modifier.fillMaxWidth())
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text(stringResource(R.string.pengaturan_privasi), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.pengaturan_privasi_info),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = { konfirmasiHapus = true }, enabled = !sibuk) {
+                Text(stringResource(R.string.tombol_hapus_data_lokal), color = MaterialTheme.colorScheme.error)
+            }
         },
     )
 }
