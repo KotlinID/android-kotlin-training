@@ -79,7 +79,7 @@ class MigrasiTest {
         helper.createDatabase(DB, 1).use { db ->
             db.execSQL("INSERT INTO kontak (nama, telepon, is_favorit, dibuat) VALUES ('Agil', '0812345678', 0, 1)")
         }
-        // 1→2 manual, 2→3 & 3→4 otomatis; hasil akhir divalidasi terhadap schemas/<terbaru>.json.
+        // 1→2 manual, 2→3, 3→4 & 4→5 otomatis; hasil akhir divalidasi terhadap schemas/<terbaru>.json.
         helper.runMigrationsAndValidate(DB, VERSI_TERBARU, true, *SEMUA_MIGRASI).use { db ->
             db.query("SELECT COUNT(*) FROM kontak").use { c ->
                 c.moveToFirst()
@@ -94,6 +94,6 @@ class MigrasiTest {
 
     private companion object {
         const val DB = "migrasi-test.db"
-        const val VERSI_TERBARU = 4
+        const val VERSI_TERBARU = 5
     }
 }
