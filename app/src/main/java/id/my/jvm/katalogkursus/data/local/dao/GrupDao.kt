@@ -26,6 +26,9 @@ interface GrupDao {
     @Query("SELECT * FROM grup ORDER BY nama COLLATE NOCASE")
     fun semua(): Flow<List<GrupEntity>>
 
+    @Query("SELECT * FROM grup")
+    suspend fun semuaSekali(): List<GrupEntity>
+
     @Query("SELECT * FROM RingkasanGrup ORDER BY jumlah DESC, namaGrup COLLATE NOCASE")
     fun ringkasan(): Flow<List<RingkasanGrup>>
 

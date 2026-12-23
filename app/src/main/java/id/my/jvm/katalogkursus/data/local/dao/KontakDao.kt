@@ -2,6 +2,8 @@ package id.my.jvm.katalogkursus.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import id.my.jvm.katalogkursus.data.local.entity.KontakEntity
@@ -59,4 +61,12 @@ interface KontakDao {
 
     @Query("SELECT COUNT(*) FROM kontak")
     suspend fun jumlah(): Int
+
+    /** Sekali baca (bukan Flow) untuk export CSV. */
+    @Query("SELECT * FROM kontak ORDER BY nama COLLATE NOCASE")
+    suspend fun semua(): List<KontakEntity>
+
+    /** Import massal: nomor yang sudah ada diabaikan → id −1 pada hasil (slide 97). */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertSemua(kontak: List<KontakEntity>): List<Long>
 }

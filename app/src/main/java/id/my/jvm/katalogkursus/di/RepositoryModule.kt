@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import id.my.jvm.katalogkursus.data.file.CsvRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.ArtikelRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.AuthRepositoryImpl
 import id.my.jvm.katalogkursus.data.repository.GrupRepositoryImpl
@@ -12,6 +13,7 @@ import id.my.jvm.katalogkursus.data.repository.KursusRepositoryImpl
 import id.my.jvm.katalogkursus.data.setting.SettingRepositoryImpl
 import id.my.jvm.katalogkursus.domain.repository.ArtikelRepository
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
+import id.my.jvm.katalogkursus.domain.repository.CsvRepository
 import id.my.jvm.katalogkursus.domain.repository.GrupRepository
 import id.my.jvm.katalogkursus.domain.repository.KontakRepository
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
@@ -57,4 +59,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindGrupRepository(impl: GrupRepositoryImpl): GrupRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCsvRepository(impl: CsvRepositoryImpl): CsvRepository
 }

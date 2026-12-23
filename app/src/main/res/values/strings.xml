@@ -168,4 +168,16 @@
         <item quantity="one">%d kontak</item>
         <item quantity="other">%d kontak</item>
     </plurals>
+
+    <!-- Sesi 4 bonus: Export/Import CSV (SAF) -->
+    <string name="pengaturan_data_kontak">Data kontak</string>
+    <string name="pengaturan_data_kontak_info">Simpan semua kontak ke file CSV, atau impor dari file CSV (kolom: nama, telepon, email, alamat, favorit, grup).</string>
+    <string name="tombol_ekspor_csv">Export CSV</string>
+    <string name="tombol_impor_csv">Import CSV</string>
+    <plurals name="csv_diekspor">
+        <item quantity="one">%d kontak diekspor</item>
+        <item quantity="other">%d kontak diekspor</item>
+    </plurals>
+    <string name="csv_diimpor">%1$d kontak diimpor, %2$d dilewati</string>
+    <string name="csv_gagal">Gagal membaca atau menulis file</string>
 </resources>

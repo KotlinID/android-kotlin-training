@@ -1,5 +1,7 @@
 package id.my.jvm.katalogkursus.presentation.pengaturan
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,15 +17,22 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -35,14 +44,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pengaturan
 import id.my.jvm.katalogkursus.domain.model.Tema
 import id.my.jvm.katalogkursus.domain.model.UrutanKontak
+import id.my.jvm.katalogkursus.domain.repository.CsvRepository
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import javax.inject.Inject
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -56,10 +72,47 @@ import kotlinx.coroutines.launch
  * Date: 23/12/26
  * Time: 06.49
  */
+/** Hasil export/import CSV untuk Snackbar. */
+sealed interface PesanCsv {
+    data class Diekspor(val jumlah: Int) : PesanCsv
+    data class Diimpor(val diimpor: Int, val dilewati: Int) : PesanCsv
+    data object Gagal : PesanCsv
+}
+
 @HiltViewModel
 class PengaturanViewModel @Inject constructor(
     private val setting: SettingRepository,
+    private val csv: CsvRepository,
 ) : ViewModel() {
+
+    private val _sibuk = MutableStateFlow(false)
+    val sibuk: StateFlow<Boolean> = _sibuk.asStateFlow()
+
+    private val _pesan = Channel<PesanCsv>(Channel.BUFFERED)
+    val pesan: Flow<PesanCsv> = _pesan.receiveAsFlow()
+
+    fun ekspor(uri: String) = jalankan {
+        when (val hasil = csv.ekspor(uri)) {
+            is AppResult.Ok -> PesanCsv.Diekspor(hasil.data)
+            is AppResult.Err -> PesanCsv.Gagal
+        }
+    }
+
+    fun impor(uri: String) = jalankan {
+        when (val hasil = csv.impor(uri)) {
+            is AppResult.Ok -> PesanCsv.Diimpor(hasil.data.diimpor, hasil.data.dilewati)
+            is AppResult.Err -> PesanCsv.Gagal
+        }
+    }
+
+    private fun jalankan(blok: suspend () -> PesanCsv) {
+        if (_sibuk.value) return
+        viewModelScope.launch {
+            _sibuk.value = true
+            _pesan.send(blok())
+            _sibuk.value = false
+        }
+    }
 
     val pengaturan: StateFlow<Pengaturan> = setting.pengaturan
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), Pengaturan())
@@ -80,14 +133,61 @@ fun PengaturanRoute(
     viewModel: PengaturanViewModel = hiltViewModel(),
 ) {
     val pengaturan by viewModel.pengaturan.collectAsStateWithLifecycle()
+    val sibuk by viewModel.sibuk.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+
+    // Storage Access Framework (slide 22, 97): pengguna memilih lokasi file, aplikasi tidak butuh izin storage.
+    val pilihTujuanEkspor = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        uri?.let { viewModel.ekspor(it.toString()) }
+    }
+    val pilihFileImpor = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.impor(it.toString()) }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.pesan.collect { p ->
+            val teks = when (p) {
+                is PesanCsv.Diekspor -> resources.getQuantityString(R.plurals.csv_diekspor, p.jumlah, p.jumlah)
+                is PesanCsv.Diimpor -> resources.getString(R.string.csv_diimpor, p.diimpor, p.dilewati)
+                PesanCsv.Gagal -> resources.getString(R.string.csv_gagal)
+            }
+            snackbar.showSnackbar(teks)
+        }
+    }
+
     PengaturanScreen(
         pengaturan = pengaturan,
         onTema = viewModel::onTema,
         onUrutanKontak = viewModel::onUrutanKontak,
         onKembali = onKembali,
         modifier = modifier,
+        snackbar = snackbar,
+        tambahan = {
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text(stringResource(R.string.pengaturan_data_kontak), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.pengaturan_data_kontak_info),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(onClick = { pilihTujuanEkspor.launch(NAMA_FILE_EKSPOR) }, enabled = !sibuk) {
+                    Text(stringResource(R.string.tombol_ekspor_csv))
+                }
+                OutlinedButton(
+                    onClick = { pilihFileImpor.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain")) },
+                    enabled = !sibuk,
+                ) {
+                    Text(stringResource(R.string.tombol_impor_csv))
+                }
+            }
+            if (sibuk) LinearProgressIndicator(Modifier.fillMaxWidth())
+        },
     )
 }
+
+private const val NAMA_FILE_EKSPOR = "kontak.csv"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -97,10 +197,12 @@ fun PengaturanScreen(
     onUrutanKontak: (UrutanKontak) -> Unit,
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
+    snackbar: SnackbarHostState = remember { SnackbarHostState() },
     tambahan: @Composable () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.judul_pengaturan)) },
