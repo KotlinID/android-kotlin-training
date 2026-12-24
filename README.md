@@ -509,7 +509,21 @@ adb shell am start -a android.intent.action.VIEW -d "https://training.jvm.my.id/
 Dengan Firebase: Console › **Messaging** › *New campaign* › Notifications, target aplikasi
 `id.my.jvm.katalogkursus.dev`, *Additional options › Custom data* `kursus_id = 4`. Tutup/minimize aplikasi dulu:
 notifikasi ditampilkan sistem, dan tap-nya membuka Detail lewat extra `kursus_id`. Token FCM sengaja tidak dicatat
-ke Logcat; token dikirim ke backend (`POST /perangkat`) di langkah berikutnya.
+ke Logcat; token dikirim ke backend lewat WorkManager (lihat di bawah).
+
+### WorkManager: token push ke backend
+
+`KirimTokenWorker` (`@HiltWorker`) mengirim token FCM ke `POST /perangkat`. Dijadwalkan setelah login dan saat
+`onNewToken`, sebagai unique work `kirim-token` (REPLACE) dengan constraint `CONNECTED` dan backoff eksponensial
+30 detik: offline → menunggu internet; 5xx/timeout → dicoba ulang maksimal 5 kali; 4xx → berhenti.
+Logout memanggil `DELETE /perangkat` lebih dulu (best effort, maks. 5 detik) selagi access token masih berlaku.
+
+- `App` mengimplementasikan `Configuration.Provider` dengan `HiltWorkerFactory`; initializer bawaan WorkManager
+  dimatikan di manifest (`androidx.work.WorkManagerInitializer` → `tools:node="remove"`).
+- Tanpa `google-services.json` tidak ada token push: worker selesai tanpa request.
+- Mock API (flavor dev) mendukung kedua endpoint; Logcat menampilkan `[MockApi] • POST /perangkat akun 1, total
+  perangkat 1`. Token tidak pernah dicatat ke log.
+- Pantau antrean: App Inspection › **Background Task Inspector**.
 
 ### Langkah praktik → commit
 
@@ -517,6 +531,7 @@ ke Logcat; token dikirim ke backend (`POST /perangkat`) di langkah berikutnya.
 |---|---|
 | Firebase opsional (BoM, Analytics, Crashlytics) di balik interface | #61 |
 | Notification channel, izin POST_NOTIFICATIONS, PushService FCM, deep link ke Detail | #62 |
+| WorkManager + Hilt: token FCM → `POST`/`DELETE /perangkat` | #63 |
 
 ## Menjalankan
 

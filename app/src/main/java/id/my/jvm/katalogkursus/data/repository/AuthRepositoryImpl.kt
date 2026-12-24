@@ -3,6 +3,7 @@ package id.my.jvm.katalogkursus.data.repository
 import id.my.jvm.katalogkursus.data.auth.SesiManager
 import id.my.jvm.katalogkursus.data.auth.Token
 import id.my.jvm.katalogkursus.data.auth.TokenStore
+import id.my.jvm.katalogkursus.data.perangkat.PerangkatSync
 import id.my.jvm.katalogkursus.data.remote.api.AuthApi
 import id.my.jvm.katalogkursus.data.remote.dto.LoginRequest
 import id.my.jvm.katalogkursus.data.util.safeCall
@@ -31,6 +32,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val api: AuthApi,
     private val tokenStore: TokenStore,
     sesiManager: SesiManager,
+    private val perangkat: PerangkatSync,
 ) : AuthRepository {
 
     override val sudahLogin: Flow<Boolean> = tokenStore.sudahLogin
@@ -43,9 +45,11 @@ class AuthRepositoryImpl @Inject constructor(
             .map {
                 tokenStore.simpan(Token(it.accessToken, it.refreshToken))
                 KatalogLog.berhasil(TAG, "Login berhasil, token disimpan")
+                perangkat.jadwalkanKirim() // Sesi 5: daftarkan token push perangkat ini
             }
 
     override suspend fun logout() {
+        perangkat.cabut() // Sesi 5: DELETE /perangkat selagi access token masih berlaku
         safeCall(TAG) { api.logout() } // boleh gagal: mencabut refresh token di server bila bisa
         tokenStore.hapus()
     }

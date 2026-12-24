@@ -3,6 +3,7 @@ package id.my.jvm.katalogkursus.di
 import android.content.Context
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.messaging.FirebaseMessaging
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,6 +14,9 @@ import id.my.jvm.katalogkursus.data.firebase.FirebaseCrashReporter
 import id.my.jvm.katalogkursus.data.firebase.FirebaseStatusImpl
 import id.my.jvm.katalogkursus.data.firebase.NoOpAnalyticsTracker
 import id.my.jvm.katalogkursus.data.firebase.NoOpCrashReporter
+import id.my.jvm.katalogkursus.data.perangkat.FirebasePushTokenProvider
+import id.my.jvm.katalogkursus.data.perangkat.NoOpPushTokenProvider
+import id.my.jvm.katalogkursus.data.perangkat.PushTokenProvider
 import id.my.jvm.katalogkursus.domain.monitoring.AnalyticsTracker
 import id.my.jvm.katalogkursus.domain.monitoring.CrashReporter
 import id.my.jvm.katalogkursus.domain.monitoring.FirebaseStatus
@@ -47,4 +51,9 @@ object FirebaseModule {
     @Singleton
     fun crashReporter(status: FirebaseStatus): CrashReporter =
         if (status.aktif) FirebaseCrashReporter(FirebaseCrashlytics.getInstance()) else NoOpCrashReporter
+
+    @Provides
+    @Singleton
+    fun pushToken(status: FirebaseStatus): PushTokenProvider =
+        if (status.aktif) FirebasePushTokenProvider(FirebaseMessaging.getInstance()) else NoOpPushTokenProvider
 }

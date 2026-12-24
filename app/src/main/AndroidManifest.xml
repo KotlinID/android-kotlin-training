@@ -60,6 +60,18 @@
             </intent-filter>
         </service>
 
+        <!-- Sesi 5: matikan initializer default WorkManager; App menyediakan Configuration (HiltWorkerFactory) -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <!-- Notification payload saat app di background memakai channel & ikon ini -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"

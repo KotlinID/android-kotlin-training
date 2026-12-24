@@ -7,9 +7,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
 import id.my.jvm.katalogkursus.data.remote.dto.ApiResponse
 import id.my.jvm.katalogkursus.data.remote.dto.ErrorDto
+import id.my.jvm.katalogkursus.data.remote.dto.HapusPerangkatRequest
 import id.my.jvm.katalogkursus.data.remote.dto.LoginRequest
 import id.my.jvm.katalogkursus.data.remote.dto.Meta
 import id.my.jvm.katalogkursus.data.remote.dto.PendaftaranRequest
+import id.my.jvm.katalogkursus.data.remote.dto.PerangkatRequest
 import id.my.jvm.katalogkursus.data.remote.dto.PesertaDto
 import id.my.jvm.katalogkursus.data.remote.dto.ProfilDto
 import id.my.jvm.katalogkursus.data.remote.dto.RefreshRequest
@@ -111,6 +113,13 @@ class MockApiServer @Inject constructor(
                     ?: return@terproteksi error(401, "TOKEN_TIDAK_VALID", "Token tidak ada atau kedaluwarsa")
                 ok(ProfilDto(id = akun.id, nama = akun.nama, email = akun.email))
             }
+            // Sesi 5: token push perangkat (sama dengan backend Ktor: 204, 422 bila tidak valid)
+            method == "POST" && path == "/perangkat" -> terproteksi(request) { token ->
+                daftarPerangkat(accessTokens.getValue(token).akunId, request.body.readUtf8())
+            }
+            method == "DELETE" && path == "/perangkat" -> terproteksi(request) { token ->
+                hapusPerangkat(accessTokens.getValue(token).akunId, request.body.readUtf8())
+            }
             method == "GET" && path == "/artikel" -> terproteksi(request) { daftarArtikel(url) }
             method == "GET" && path.startsWith("/artikel/") -> terproteksi(request) {
                 val id = path.substringAfterLast('/').toIntOrNull()
@@ -194,6 +203,32 @@ class MockApiServer @Inject constructor(
         return ok(ApiResponse(data = data, meta = Meta(page = page, totalPages = totalPages, total = hasil.size)))
     }
 
+    /** token push → id akun. Hanya di memori, seperti data mock lainnya. */
+    private val perangkat = ConcurrentHashMap<String, Int>()
+
+    private fun daftarPerangkat(akunId: Int, body: String): MockResponse {
+        val req = runCatching { NetworkJson.decodeFromString<PerangkatRequest>(body) }.getOrNull()
+            ?: return error(400, "BAD_REQUEST", "Body tidak valid")
+        val salah = buildMap {
+            if (req.token.isBlank()) put("token", "Token wajib diisi")
+            if (req.token.length > MAKS_TOKEN) put("token", "Token maksimal $MAKS_TOKEN karakter")
+            if (req.platform != "android") put("platform", "Platform harus android")
+        }
+        if (salah.isNotEmpty()) return error(422, "VALIDASI", "Validasi gagal", salah)
+        perangkat[req.token] = akunId
+        KatalogLog.info("MockApi", "POST /perangkat akun $akunId, total perangkat ${perangkat.size}")
+        return MockResponse().setResponseCode(204)
+    }
+
+    /** Idempoten: token yang tidak ada atau milik akun lain tidak mengubah apa pun. */
+    private fun hapusPerangkat(akunId: Int, body: String): MockResponse {
+        val req = runCatching { NetworkJson.decodeFromString<HapusPerangkatRequest>(body) }.getOrNull()
+            ?: return error(400, "BAD_REQUEST", "Body tidak valid")
+        perangkat.remove(req.token, akunId)
+        KatalogLog.info("MockApi", "DELETE /perangkat akun $akunId, total perangkat ${perangkat.size}")
+        return MockResponse().setResponseCode(204)
+    }
+
     /** Endpoint yang butuh `Authorization: Bearer <access token>` yang masih berlaku. */
     private inline fun terproteksi(request: RecordedRequest, blok: (String) -> MockResponse): MockResponse {
         val token = request.getHeader("Authorization")?.removePrefix("Bearer ")?.trim()
@@ -242,5 +277,6 @@ class MockApiServer @Inject constructor(
     private companion object {
         const val ACCESS_TTL_DETIK = 120L
         const val LATENSI_MS = 600L
+        const val MAKS_TOKEN = 255
     }
 }

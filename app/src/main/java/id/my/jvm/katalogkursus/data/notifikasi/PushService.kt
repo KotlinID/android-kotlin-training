@@ -3,6 +3,7 @@ package id.my.jvm.katalogkursus.data.notifikasi
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import dagger.hilt.android.AndroidEntryPoint
+import id.my.jvm.katalogkursus.data.perangkat.PerangkatSync
 import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 
@@ -30,10 +31,14 @@ class PushService : FirebaseMessagingService() {
     @Inject
     lateinit var notifier: Notifier
 
+    @Inject
+    lateinit var perangkat: PerangkatSync
+
     override fun onNewToken(token: String) {
-        // Token adalah rahasia perangkat: jangan dicatat ke log. Pengiriman ke backend (POST /perangkat)
-        // dikerjakan WorkManager di langkah berikutnya (#63).
+        // Token adalah rahasia perangkat: jangan dicatat ke log. Service ini berumur pendek, jadi
+        // pengiriman ke backend diserahkan ke WorkManager (tetap jalan walau proses dimatikan).
         KatalogLog.info("FCM", "Token baru diterima")
+        perangkat.jadwalkanKirim(token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

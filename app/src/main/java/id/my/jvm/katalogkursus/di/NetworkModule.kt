@@ -10,6 +10,7 @@ import id.my.jvm.katalogkursus.data.remote.NetworkJson
 import id.my.jvm.katalogkursus.data.remote.api.ArtikelApi
 import id.my.jvm.katalogkursus.data.remote.api.AuthApi
 import id.my.jvm.katalogkursus.data.remote.api.KursusApi
+import id.my.jvm.katalogkursus.data.remote.api.PerangkatApi
 import id.my.jvm.katalogkursus.data.remote.api.RefreshApi
 import id.my.jvm.katalogkursus.data.remote.interceptor.AuthInterceptor
 import id.my.jvm.katalogkursus.data.remote.interceptor.HeaderInterceptor
@@ -117,4 +118,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun kursusApi(retrofit: Retrofit): KursusApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun perangkatApi(retrofit: Retrofit): PerangkatApi = retrofit.create()
 }

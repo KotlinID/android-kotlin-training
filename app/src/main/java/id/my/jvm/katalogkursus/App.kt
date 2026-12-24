@@ -1,6 +1,8 @@
 package id.my.jvm.katalogkursus
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import id.my.jvm.katalogkursus.data.notifikasi.Notifier
 import id.my.jvm.katalogkursus.domain.monitoring.FirebaseStatus
@@ -18,13 +20,23 @@ import javax.inject.Inject
  * Time: 06.15
  */
 @HiltAndroidApp
-class App : Application() {
+class App : Application(), Configuration.Provider {
 
     @Inject
     lateinit var firebase: FirebaseStatus
 
     @Inject
     lateinit var notifier: Notifier
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    /**
+     * Sesi 5: WorkManager dibuat on-demand dengan HiltWorkerFactory agar @HiltWorker bisa disuntik.
+     * Initializer bawaan WorkManager dimatikan di AndroidManifest.
+     */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun onCreate() {
         super.onCreate()
