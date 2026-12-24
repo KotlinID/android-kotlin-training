@@ -4,7 +4,9 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import id.my.jvm.katalogkursus.data.auth.InMemoryTokenStore
+import id.my.jvm.katalogkursus.data.auth.EncryptedTokenStore
+import id.my.jvm.katalogkursus.data.auth.KeystoreTokenCrypto
+import id.my.jvm.katalogkursus.data.auth.TokenCrypto
 import id.my.jvm.katalogkursus.data.auth.TokenStore
 
 /**
@@ -22,7 +24,10 @@ import id.my.jvm.katalogkursus.data.auth.TokenStore
 @InstallIn(SingletonComponent::class)
 abstract class AuthModule {
 
-    /** Sesi 5: ganti dengan penyimpanan terenkripsi cukup di binding ini. */
+    /** Sesi 5: token terenkripsi (Keystore) di DataStore. Cukup binding ini yang berubah dari Sesi 3. */
     @Binds
-    abstract fun bindTokenStore(impl: InMemoryTokenStore): TokenStore
+    abstract fun bindTokenStore(impl: EncryptedTokenStore): TokenStore
+
+    @Binds
+    abstract fun bindTokenCrypto(impl: KeystoreTokenCrypto): TokenCrypto
 }

@@ -2,6 +2,7 @@ package id.my.jvm.katalogkursus.data.remote.mock
 
 import android.content.Context
 import android.net.ConnectivityManager
+import androidx.core.content.edit
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
@@ -78,6 +79,13 @@ class MockApiServer @Inject constructor(
 
     private val accessTokens = ConcurrentHashMap<String, Sesi>()
     private val refreshTokens = ConcurrentHashMap<String, Int>() // refresh token → id akun
+
+    /**
+     * Sesi 5: refresh token juga disimpan di SharedPreferences (khusus mock, flavor dev) seperti server asli
+     * yang menyimpannya di database. Tanpa ini, setelah aplikasi ditutup server mock "lupa" semua token,
+     * sehingga sesi terenkripsi yang dipulihkan EncryptedTokenStore langsung ditolak.
+     */
+    private val refreshTersimpan = context.getSharedPreferences("mock_api_refresh", Context.MODE_PRIVATE)
     private val pendaftaran = ConcurrentHashMap.newKeySet<String>() // "kursusId|email"
     private val peserta = CopyOnWriteArrayList<Pair<Int, PesertaDto>>() // kursusId → peserta, urutan daftar
     private val idPeserta = AtomicLong()
@@ -164,12 +172,20 @@ class MockApiServer @Inject constructor(
 
     private fun refresh(body: String): MockResponse {
         val req = runCatching { NetworkJson.decodeFromString<RefreshRequest>(body) }.getOrNull()
-        val akun = req?.let { refreshTokens.remove(it.refreshToken) }?.let(MockData::akunById)
+        val akun = req?.let { pakaiRefresh(it.refreshToken) }?.let(MockData::akunById)
         return if (akun != null) {
             ok(terbitkanToken(akun)) // rotasi: refresh token lama tidak berlaku lagi
         } else {
             error(401, "REFRESH_TIDAK_VALID", "Sesi berakhir, silakan login kembali")
         }
+    }
+
+    /** Refresh token sekali pakai (rotasi): dicari di memori lalu di penyimpanan, lalu dihapus dari keduanya. */
+    private fun pakaiRefresh(token: String): Int? {
+        val dariMemori = refreshTokens.remove(token)
+        val dariDisk = refreshTersimpan.getInt(token, -1).takeIf { it > 0 }
+        refreshTersimpan.edit { remove(token) }
+        return dariMemori ?: dariDisk
     }
 
     private fun daftarArtikel(url: HttpUrl): MockResponse {
@@ -295,6 +311,7 @@ class MockApiServer @Inject constructor(
         val refresh = UUID.randomUUID().toString()
         accessTokens[access] = Sesi(akun.id, exp)
         refreshTokens[refresh] = akun.id
+        refreshTersimpan.edit { putInt(refresh, akun.id) }
         return TokenResponse(accessToken = access, refreshToken = refresh, expiresIn = ACCESS_TTL_DETIK)
     }
 

@@ -22,3 +22,8 @@ annotation class BaseUrl
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class TanpaAuth
+
+/** Sesi 5: DataStore khusus token terenkripsi (file `sesi`), terpisah dari pengaturan. */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class SesiStore

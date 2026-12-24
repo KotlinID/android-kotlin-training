@@ -43,4 +43,19 @@ object DataStoreModule {
             corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
             produceFile = { context.preferencesDataStoreFile(NAMA_FILE) },
         )
+
+    /**
+     * Sesi 5: DataStore terpisah untuk token terenkripsi. File terpisah agar bisa dikecualikan dari backup
+     * dan "hapus pengaturan" tidak ikut menghapus sesi. File rusak → kosong → dianggap logout.
+     */
+    @Provides
+    @Singleton
+    @SesiStore
+    fun provideSesiDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            produceFile = { context.preferencesDataStoreFile(NAMA_FILE_SESI) },
+        )
+
+    const val NAMA_FILE_SESI = "sesi"
 }

@@ -539,6 +539,22 @@ Logout memanggil `DELETE /perangkat` lebih dulu (best effort, maks. 5 detik) sel
 - **Avatar** (Coil 3 `AsyncImage`): `App` menyediakan `ImageLoader` dengan OkHttp aplikasi, jadi `GET /profil/foto`
   membawa Bearer token. `avatar_url` berisi `?v=<versi>`, jadi cache berganti setelah foto diganti.
 
+### Token login terenkripsi (Keystore + DataStore)
+
+`EncryptedTokenStore` menggantikan `InMemoryTokenStore` hanya lewat binding di `di/AuthModule.kt`; interceptor,
+authenticator, dan repository tidak berubah.
+
+- Access & refresh token dienkripsi **AES-256/GCM** (`KeystoreTokenCrypto`) dengan kunci di **Android Keystore**
+  (alias `katalog_kursus_token`; kunci tidak bisa dibaca aplikasi, hanya dipakai). Disk hanya berisi
+  `Base64(IV + ciphertext + tag)` di DataStore terpisah `datastore/sesi.preferences_pb`.
+- File sesi tidak ikut backup / pindah HP (tidak di-include di `data_extraction_rules.xml`): kunci Keystore tidak
+  ikut, jadi token hasil restore tidak bisa didekripsi.
+- Ciphertext rusak atau kunci hilang → dianggap logout dan file dibersihkan. Logout → file dikosongkan.
+- Sesi bertahan setelah aplikasi ditutup: buka lagi → langsung Beranda; access token kedaluwarsa ditukar otomatis
+  lewat refresh token. Mock API (dev) ikut menyimpan refresh token agar perilakunya sama dengan server.
+- Cek isi disk: `adb exec-out run-as id.my.jvm.katalogkursus.dev cat files/datastore/sesi.preferences_pb | strings`
+  → hanya teks acak Base64, tidak ada JWT (`eyJ…`).
+
 ### Langkah praktik → commit
 
 | Langkah | Issue |
@@ -547,6 +563,7 @@ Logout memanggil `DELETE /perangkat` lebih dulu (best effort, maks. 5 detik) sel
 | Notification channel, izin POST_NOTIFICATIONS, PushService FCM, deep link ke Detail | #62 |
 | WorkManager + Hilt: token FCM → `POST`/`DELETE /perangkat` | #63 |
 | Foto profil: Photo Picker, kamera FileProvider, kompres, Coil, UploadFotoWorker + notifikasi progres | #64 |
+| TokenStore terenkripsi: Android Keystore AES-GCM + DataStore `sesi` | #65 |
 
 ## Menjalankan
 

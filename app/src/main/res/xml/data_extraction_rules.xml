@@ -4,9 +4,9 @@
     Begitu ada <include>, HANYA file yang disebut yang ikut dicadangkan; cacheDir tidak pernah ikut.
     - database  : katalog.db (kontak, grup, cache kursus/artikel). File -wal ikut agar transaksi terakhir tidak hilang.
     - file      : DataStore pengaturan (tema, urutan kontak).
-    - Token login TIDAK disimpan di disk (Sesi 3: hanya di memori). Saat Sesi 5 token disimpan terenkripsi
-      dengan kunci Keystore, file token wajib tetap di luar backup: kunci Keystore tidak bisa dipulihkan
-      di HP lain, sehingga token hasil restore tidak bisa didekripsi.
+    - Token login (Sesi 5) ada di datastore/sesi.preferences_pb, terenkripsi dengan kunci Keystore, dan
+      sengaja TIDAK di-include: kunci Keystore tidak ikut backup/pindah HP, sehingga token hasil restore
+      tidak bisa didekripsi (aplikasi menganggapnya logout).
 -->
 <data-extraction-rules>
     <cloud-backup>
