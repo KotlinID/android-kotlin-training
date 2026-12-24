@@ -7,6 +7,17 @@ plugins {
     alias(libs.plugins.room)
 }
 
+// Sesi 5 (slide 51): plugin Firebase butuh app/google-services.json dari Firebase Console.
+// File itu tidak di-commit (repo publik, lihat .gitignore) → plugin hanya diterapkan bila file ada,
+// sehingga project tetap bisa di-build tanpa Firebase (Analytics/Crashlytics/FCM jadi no-op).
+val firebaseAktif = file("google-services.json").exists()
+if (firebaseAktif) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+    apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+} else {
+    logger.lifecycle("google-services.json tidak ada: build tanpa Firebase (lihat README › Integrasi Firebase)")
+}
+
 android {
     namespace = "id.my.jvm.katalogkursus"
     compileSdk {
@@ -125,6 +136,10 @@ dependencies {
     implementation(libs.androidx.room.paging)
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.datastore.preferences)
+    // Sesi 5: Third-party SDK — Firebase (versi dari BoM, slide 8)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.crashlytics)
     // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
     "devImplementation"(libs.okhttp.mockwebserver)
     coreLibraryDesugaring(libs.desugar.jdk.libs)

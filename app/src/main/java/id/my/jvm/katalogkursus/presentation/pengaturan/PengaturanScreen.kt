@@ -48,11 +48,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import id.my.jvm.katalogkursus.BuildConfig
 import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pengaturan
 import id.my.jvm.katalogkursus.domain.model.Tema
 import id.my.jvm.katalogkursus.domain.model.UrutanKontak
+import id.my.jvm.katalogkursus.domain.monitoring.CrashReporter
+import id.my.jvm.katalogkursus.domain.monitoring.FirebaseStatus
 import id.my.jvm.katalogkursus.domain.repository.CsvRepository
 import id.my.jvm.katalogkursus.domain.repository.DataLokalRepository
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
@@ -91,7 +94,18 @@ class PengaturanViewModel @Inject constructor(
     private val setting: SettingRepository,
     private val csv: CsvRepository,
     private val dataLokal: DataLokalRepository,
+    firebase: FirebaseStatus,
+    private val crash: CrashReporter,
 ) : ViewModel() {
+
+    /** Sesi 5: true bila app di-build dengan app/google-services.json. */
+    val firebaseAktif: Boolean = firebase.aktif
+
+    /** Uji Crashlytics (slide 53, 99): crash sungguhan; laporan terkirim saat app dibuka lagi. */
+    fun ujiCrash(): Nothing {
+        crash.log("Tombol uji crash di Pengaturan")
+        throw RuntimeException("Test Crash dari Pengaturan (Sesi 5)")
+    }
 
     private val _sibuk = MutableStateFlow(false)
     val sibuk: StateFlow<Boolean> = _sibuk.asStateFlow()
@@ -224,6 +238,21 @@ fun PengaturanRoute(
             )
             OutlinedButton(onClick = { konfirmasiHapus = true }, enabled = !sibuk) {
                 Text(stringResource(R.string.tombol_hapus_data_lokal), color = MaterialTheme.colorScheme.error)
+            }
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+            Text(stringResource(R.string.pengaturan_firebase), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(
+                    if (viewModel.firebaseAktif) R.string.pengaturan_firebase_aktif else R.string.pengaturan_firebase_tidak_aktif,
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // Hanya build debug: tombol yang sengaja membuat aplikasi crash tidak boleh ada di rilis.
+            if (BuildConfig.DEBUG && viewModel.firebaseAktif) {
+                OutlinedButton(onClick = { viewModel.ujiCrash() }) {
+                    Text(stringResource(R.string.tombol_uji_crash))
+                }
             }
         },
     )

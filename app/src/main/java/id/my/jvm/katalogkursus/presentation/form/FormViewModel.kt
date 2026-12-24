@@ -7,6 +7,8 @@ import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pendaftaran
+import id.my.jvm.katalogkursus.domain.monitoring.AnalyticsTracker
+import id.my.jvm.katalogkursus.domain.monitoring.Event
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.domain.usecase.DaftarKursusUseCase
 import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran
@@ -37,6 +39,7 @@ class FormViewModel @Inject constructor(
     private val handle: SavedStateHandle,
     repository: KursusRepository,
     private val daftarKursus: DaftarKursusUseCase,
+    private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
     private val kursusId = handle.toRoute<FormPendaftaran>().kursusId
@@ -92,7 +95,11 @@ class FormViewModel @Inject constructor(
             status.update { it.copy(mengirim = true, pesanError = null) }
             val hasil = daftarKursus(pendaftaran)
             when (hasil) {
-                is AppResult.Ok -> KatalogLog.berhasil(FITUR, "Pendaftaran kursus id=$kursusId berhasil (201)")
+                is AppResult.Ok -> {
+                    KatalogLog.berhasil(FITUR, "Pendaftaran kursus id=$kursusId berhasil (201)")
+                    // Sesi 5: hanya id & level, tanpa nama/email (slide 53).
+                    analytics.event(Event.DAFTAR_KURSUS, mapOf("kursus_id" to kursusId, "level" to pendaftaran.level))
+                }
                 is AppResult.Err -> KatalogLog.gagal(FITUR, "Pendaftaran kursus id=$kursusId ditolak: ${hasil.error}")
             }
             status.update {

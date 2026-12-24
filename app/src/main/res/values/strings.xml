@@ -206,4 +206,10 @@
     <string name="tombol_lihat_peserta">Lihat peserta</string>
     <string name="peserta_kosong">Belum ada peserta di kursus ini</string>
     <string name="info_terdaftar">Terdaftar %1$s</string>
+
+    <!-- Sesi 5: Firebase -->
+    <string name="pengaturan_firebase">Firebase</string>
+    <string name="pengaturan_firebase_aktif">Aktif: Analytics dan Crashlytics terhubung ke project Firebase. Data yang dikirim tidak memuat nama, email, maupun token.</string>
+    <string name="pengaturan_firebase_tidak_aktif">Tidak aktif: aplikasi di-build tanpa app/google-services.json, jadi Analytics dan Crashlytics tidak mengirim apa pun.</string>
+    <string name="tombol_uji_crash">Uji crash (Crashlytics)</string>
 </resources>

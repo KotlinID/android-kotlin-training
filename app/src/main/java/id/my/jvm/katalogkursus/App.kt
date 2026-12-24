@@ -2,6 +2,9 @@ package id.my.jvm.katalogkursus
 
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
+import id.my.jvm.katalogkursus.domain.monitoring.FirebaseStatus
+import id.my.jvm.katalogkursus.util.KatalogLog
+import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.
@@ -14,4 +17,15 @@ import dagger.hilt.android.HiltAndroidApp
  * Time: 06.15
  */
 @HiltAndroidApp
-class App : Application()
+class App : Application() {
+
+    @Inject
+    lateinit var firebase: FirebaseStatus
+
+    override fun onCreate() {
+        super.onCreate()
+        // Sesi 5 (slide 11): SDK global siap sejak Application.onCreate(). Firebase menginisialisasi diri
+        // lewat ContentProvider-nya sendiri, jadi di sini cukup memeriksa hasilnya.
+        KatalogLog.info("Firebase", if (firebase.aktif) "Aktif" else "Tidak aktif (google-services.json tidak ada)")
+    }
+}

@@ -19,3 +19,6 @@ local.properties
 .kotlin/
 /app/build
 *.hprof
+
+# Sesi 5: konfigurasi Firebase milik masing-masing project (unduh dari Firebase Console ke app/)
+google-services.json

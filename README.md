@@ -9,6 +9,7 @@ dibangun bertahap per sesi dengan Kotlin dan Jetpack Compose.
 | `sesi-2` | Sesi 2 — State Management, Navigation & Android Architecture |
 | `sesi-3` | Sesi 3 — Networking & REST API |
 | `sesi-4` | Sesi 4 — Local Database & Data Persistence |
+| `sesi-5` | Sesi 5 — Advanced Android Development & Third-Party SDK |
 
 ```bash
 git clone https://github.com/KotlinID/android-kotlin-training.git
@@ -437,6 +438,60 @@ UI --observe--> Repository --Flow--> Room (single source of truth) <--tulis-- AP
    refresh → Snackbar gagal, data tetap tampil; detail artikel yang pernah dimuat tetap bisa dibuka.
    (Server tiruan flavor `dev` berjalan di dalam aplikasi, jadi tidak terpengaruh mode pesawat.)
 7. Upgrade tanpa kehilangan data: pasang APK versi baru di atas versi lama **tanpa uninstall** → kontak tetap ada.
+
+## Sesi 5 — Advanced Android Development & Third-Party SDK
+
+Branch `sesi-5` melanjutkan `sesi-4` dengan SDK pihak ketiga (Firebase), notifikasi, WorkManager,
+foto profil, dan penyimpanan token yang aman.
+
+### Integrasi Firebase
+
+Firebase **opsional**: tanpa `app/google-services.json` aplikasi tetap bisa di-build dan dijalankan, hanya
+Analytics dan Crashlytics (dan nanti push notification) menjadi no-op (Pengaturan › Firebase menampilkan statusnya).
+File itu tidak di-commit karena repo ini publik; setiap peserta memakai project Firebase-nya sendiri.
+
+1. Buka [Firebase Console](https://console.firebase.google.com/) › **Create a new Firebase project**, beri nama
+   (mis. `Katalog Kursus Training`). Gemini boleh dimatikan; **Google Analytics** biarkan aktif dan pilih akun
+   Analytics (mis. *Default Account for Firebase*).
+2. **Add app › Android** dua kali, satu per flavor:
+   - `id.my.jvm.katalogkursus` (flavor `prod`), nickname `Katalog Kursus (prod)`
+   - `id.my.jvm.katalogkursus.dev` (flavor `dev`, `applicationIdSuffix = ".dev"`), nickname `Katalog Kursus (dev)`
+
+   SHA-1 tidak wajib untuk FCM/Analytics/Crashlytics (baru perlu untuk Google Sign-In/App Check:
+   `./gradlew signingReport`).
+3. Project settings › **Your apps** › **Download google-services.json** (satu file berisi kedua app), lalu
+   simpan di `app/google-services.json`.
+4. Sync Gradle. `app/build.gradle.kts` menerapkan plugin `com.google.gms.google-services` 4.6.0 dan
+   `com.google.firebase.crashlytics` 3.0.8 **hanya bila file itu ada**:
+
+   ```kotlin
+   val firebaseAktif = file("google-services.json").exists()
+   if (firebaseAktif) {
+       apply(plugin = libs.plugins.google.services.get().pluginId)
+       apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+   }
+   dependencies {
+       implementation(platform(libs.firebase.bom))   // 35.3.0 — versi library mengikuti BoM
+       implementation(libs.firebase.analytics)
+       implementation(libs.firebase.crashlytics)
+   }
+   ```
+5. Jalankan aplikasi → Logcat `tag:KatalogKursus` menampilkan `[Firebase] • Aktif`, dan Pengaturan › Firebase
+   berstatus aktif.
+6. Verifikasi:
+   - **Analytics**: `adb shell setprop debug.firebase.analytics.app id.my.jvm.katalogkursus.dev`, daftar ke
+     sebuah kursus, lalu buka Console › Analytics › **DebugView** → event `daftar_kursus` (`kursus_id`, `level`).
+   - **Crashlytics**: Pengaturan › **Uji crash** (hanya build debug) → buka aplikasi lagi → laporan muncul di
+     Console › Crashlytics dalam beberapa menit.
+
+Kode aplikasi tidak memanggil Firebase langsung: ViewModel memakai `AnalyticsTracker` / `CrashReporter`
+(`domain/monitoring`), dan `FirebaseModule` memilih implementasi Firebase atau no-op saat runtime (slide 14).
+
+### Langkah praktik → commit
+
+| Langkah | Issue |
+|---|---|
+| Firebase opsional (BoM, Analytics, Crashlytics) di balik interface | #61 |
 
 ## Menjalankan
 
