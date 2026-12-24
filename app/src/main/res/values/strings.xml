@@ -233,4 +233,20 @@
     <string name="notifikasi_uji_judul">Kelas segera dimulai</string>
     <string name="notifikasi_uji_isi">Arsitektur Aplikasi Android dimulai 15 menit lagi. Ketuk untuk membuka detail kursus.</string>
     <string name="notifikasi_uji_tidak_diizinkan">Notifikasi belum diizinkan. Aktifkan lewat kartu di Beranda atau Pengaturan sistem.</string>
+
+    <!-- Sesi 5: foto profil -->
+    <string name="tombol_pilih_galeri">Pilih dari galeri</string>
+    <string name="tombol_ambil_foto">Ambil foto</string>
+    <string name="cd_foto_profil">Foto profil</string>
+    <string name="foto_mengunggah">Mengunggah foto… %1$d%%</string>
+    <string name="foto_menunggu">Menunggu koneksi internet untuk mengunggah foto…</string>
+    <string name="foto_menyiapkan">Menyiapkan foto…</string>
+    <string name="foto_berhasil">Foto profil diperbarui</string>
+    <string name="foto_gagal">Foto gagal diunggah. Coba foto lain (JPEG/PNG/WebP, maks. 2 MB).</string>
+    <string name="foto_tidak_terbaca">Foto tidak bisa dibaca</string>
+    <string name="notif_upload_judul">Mengunggah foto profil</string>
+    <string name="notif_upload_persen">%1$d%%</string>
+    <string name="notif_upload_menunggu">Menunggu koneksi…</string>
+    <string name="notif_upload_berhasil">Foto profil berhasil diunggah</string>
+    <string name="notif_upload_gagal">Foto profil gagal diunggah</string>
 </resources>

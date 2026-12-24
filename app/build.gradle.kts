@@ -147,6 +147,11 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
+
+    // Sesi 5: foto profil (Coil 3 memakai OkHttp aplikasi, ExifInterface untuk orientasi foto)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.androidx.exifinterface)
     // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
     "devImplementation"(libs.okhttp.mockwebserver)
     coreLibraryDesugaring(libs.desugar.jdk.libs)

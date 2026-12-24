@@ -10,11 +10,13 @@ import id.my.jvm.katalogkursus.data.util.safeCall
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Profil
 import id.my.jvm.katalogkursus.domain.model.map
+import id.my.jvm.katalogkursus.di.BaseUrl
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
 import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import okhttp3.HttpUrl
 
 /**
  * Created by IntelliJ IDEA.
@@ -33,6 +35,7 @@ class AuthRepositoryImpl @Inject constructor(
     private val tokenStore: TokenStore,
     sesiManager: SesiManager,
     private val perangkat: PerangkatSync,
+    @BaseUrl private val baseUrl: HttpUrl,
 ) : AuthRepository {
 
     override val sudahLogin: Flow<Boolean> = tokenStore.sudahLogin
@@ -55,7 +58,10 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     override suspend fun profil(): AppResult<Profil> =
-        safeCall(TAG) { api.profil() }.map { Profil(id = it.id, nama = it.nama, email = it.email) }
+        safeCall(TAG) { api.profil() }.map {
+            // avatar_url dari server relatif ("profil/foto?v=..."), di-resolve terhadap base URL flavor.
+            Profil(id = it.id, nama = it.nama, email = it.email, avatarUrl = it.avatarUrl?.let { u -> baseUrl.resolve(u)?.toString() })
+        }
 
     private companion object {
         const val TAG = "Auth"

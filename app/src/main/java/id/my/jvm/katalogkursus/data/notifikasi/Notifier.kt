@@ -84,6 +84,43 @@ class Notifier @Inject constructor(
         return true
     }
 
+    /**
+     * Sesi 5 (slide 74): notifikasi progres upload di channel `upload` (LOW: tanpa suara).
+     * [persen] null = indeterminate (menunggu koneksi / jeda sebelum mencoba lagi).
+     */
+    fun progresUpload(persen: Int?) {
+        if (!bolehTampil()) return
+        val n = NotificationCompat.Builder(context, KanalNotifikasi.UPLOAD.id)
+            .setSmallIcon(R.drawable.ic_notifikasi)
+            .setContentTitle(context.getString(R.string.notif_upload_judul))
+            .setContentText(persen?.let { context.getString(R.string.notif_upload_persen, it) } ?: context.getString(R.string.notif_upload_menunggu))
+            .setProgress(100, persen ?: 0, persen == null)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .build()
+        tampilAman(ID_UPLOAD, n)
+    }
+
+    fun selesaiUpload(sukses: Boolean) {
+        if (!bolehTampil()) return
+        val n = NotificationCompat.Builder(context, KanalNotifikasi.UPLOAD.id)
+            .setSmallIcon(R.drawable.ic_notifikasi)
+            .setContentTitle(context.getString(if (sukses) R.string.notif_upload_berhasil else R.string.notif_upload_gagal))
+            .setContentIntent(intentBuka(null))
+            .setAutoCancel(true)
+            .build()
+        tampilAman(ID_UPLOAD, n)
+    }
+
+    private fun tampilAman(id: Int, notifikasi: android.app.Notification) {
+        try {
+            manager.notify(id, notifikasi)
+        } catch (e: SecurityException) {
+            KatalogLog.gagal("Notifikasi", "Izin dicabut saat menampilkan", e)
+        }
+    }
+
     /** Tap notifikasi → MainActivity dengan deep link ke Detail (atau Beranda bila tanpa kursus). */
     private fun intentBuka(kursusId: Int?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
@@ -98,5 +135,10 @@ class Notifier @Inject constructor(
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
+    }
+
+    private companion object {
+        /** Id tetap: progres upload memperbarui notifikasi yang sama, bukan menumpuk. */
+        const val ID_UPLOAD = 1_000_001
     }
 }

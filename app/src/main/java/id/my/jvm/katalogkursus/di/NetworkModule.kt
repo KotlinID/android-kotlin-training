@@ -9,6 +9,7 @@ import dagger.hilt.components.SingletonComponent
 import id.my.jvm.katalogkursus.data.remote.NetworkJson
 import id.my.jvm.katalogkursus.data.remote.api.ArtikelApi
 import id.my.jvm.katalogkursus.data.remote.api.AuthApi
+import id.my.jvm.katalogkursus.data.remote.api.FotoApi
 import id.my.jvm.katalogkursus.data.remote.api.KursusApi
 import id.my.jvm.katalogkursus.data.remote.api.PerangkatApi
 import id.my.jvm.katalogkursus.data.remote.api.RefreshApi
@@ -122,4 +123,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun perangkatApi(retrofit: Retrofit): PerangkatApi = retrofit.create()
+
+    @Provides
+    @Singleton
+    fun fotoApi(retrofit: Retrofit): FotoApi = retrofit.create()
 }

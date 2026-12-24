@@ -33,11 +33,13 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
+import okhttp3.MultipartReader
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 import okhttp3.mockwebserver.SocketPolicy
+import okio.Buffer
 import okio.ByteString.Companion.encodeUtf8
 
 /**
@@ -111,7 +113,20 @@ class MockApiServer @Inject constructor(
             method == "GET" && path == "/profil" -> terproteksi(request) { token ->
                 val akun = accessTokens[token]?.let { MockData.akunById(it.akunId) }
                     ?: return@terproteksi error(401, "TOKEN_TIDAK_VALID", "Token tidak ada atau kedaluwarsa")
-                ok(ProfilDto(id = akun.id, nama = akun.nama, email = akun.email))
+                val avatar = fotoProfil[akun.id]?.let { "profil/foto?v=${it.versi}" }
+                ok(ProfilDto(id = akun.id, nama = akun.nama, email = akun.email, avatarUrl = avatar))
+            }
+            // Sesi 5: foto profil (multipart, maks. 2 MB, JPEG/PNG/WebP), sama dengan backend Ktor
+            method == "POST" && path == "/profil/foto" -> terproteksi(request) { token ->
+                unggahFoto(accessTokens.getValue(token).akunId, request)
+            }
+            method == "GET" && path == "/profil/foto" -> terproteksi(request) { token ->
+                fotoProfil[accessTokens.getValue(token).akunId]?.let {
+                    MockResponse()
+                        .setHeader("Content-Type", it.tipe)
+                        .setHeader("Cache-Control", "private, max-age=86400")
+                        .setBody(Buffer().write(it.konten))
+                } ?: error(404, "TIDAK_DITEMUKAN", "Foto profil belum ada")
             }
             // Sesi 5: token push perangkat (sama dengan backend Ktor: 204, 422 bila tidak valid)
             method == "POST" && path == "/perangkat" -> terproteksi(request) { token ->
@@ -203,6 +218,39 @@ class MockApiServer @Inject constructor(
         return ok(ApiResponse(data = data, meta = Meta(page = page, totalPages = totalPages, total = hasil.size)))
     }
 
+    private class Foto(val konten: ByteArray, val tipe: String, val versi: Long)
+
+    /** id akun → foto profil terakhir. Hanya di memori. */
+    private val fotoProfil = ConcurrentHashMap<Int, Foto>()
+
+    private fun unggahFoto(akunId: Int, request: RecordedRequest): MockResponse {
+        val boundary = request.getHeader("Content-Type")?.substringAfter("boundary=", "")?.trim('"')
+        if (boundary.isNullOrEmpty()) return error(400, "BAD_REQUEST", "Harus multipart/form-data")
+        if (request.bodySize > FOTO_MAKS_BYTE * 2) return error(413, "FOTO_TERLALU_BESAR", "Foto maksimal 2 MB")
+        var konten: ByteArray? = null
+        MultipartReader(request.body, boundary).use { reader ->
+            while (true) {
+                val part = reader.nextPart() ?: break
+                val nama = part.headers["Content-Disposition"]?.substringAfter("name=\"", "")?.substringBefore('"')
+                if (nama == "foto") konten = part.body.readByteArray()
+            }
+        }
+        val data = konten ?: return error(422, "VALIDASI", "Validasi gagal", mapOf("foto" to "Part foto wajib ada"))
+        if (data.size > FOTO_MAKS_BYTE) return error(413, "FOTO_TERLALU_BESAR", "Foto maksimal 2 MB")
+        val tipe = tipeGambar(data) ?: return error(415, "TIPE_TIDAK_DIDUKUNG", "Hanya JPEG, PNG, atau WebP")
+        fotoProfil[akunId] = Foto(data, tipe, System.currentTimeMillis())
+        KatalogLog.info("MockApi", "POST /profil/foto akun $akunId, ${data.size / 1024} KB $tipe")
+        return MockResponse().setResponseCode(204)
+    }
+
+    /** Tipe dari magic bytes, bukan dari nama file / header yang bisa dipalsukan. */
+    private fun tipeGambar(b: ByteArray): String? = when {
+        b.size >= 3 && b[0] == 0xFF.toByte() && b[1] == 0xD8.toByte() && b[2] == 0xFF.toByte() -> "image/jpeg"
+        b.size >= 8 && b.copyOfRange(0, 8).contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) -> "image/png"
+        b.size >= 12 && String(b, 0, 4, Charsets.US_ASCII) == "RIFF" && String(b, 8, 4, Charsets.US_ASCII) == "WEBP" -> "image/webp"
+        else -> null
+    }
+
     /** token push → id akun. Hanya di memori, seperti data mock lainnya. */
     private val perangkat = ConcurrentHashMap<String, Int>()
 
@@ -278,5 +326,6 @@ class MockApiServer @Inject constructor(
         const val ACCESS_TTL_DETIK = 120L
         const val LATENSI_MS = 600L
         const val MAKS_TOKEN = 255
+        const val FOTO_MAKS_BYTE = 2 * 1024 * 1024
     }
 }

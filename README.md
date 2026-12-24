@@ -525,6 +525,20 @@ Logout memanggil `DELETE /perangkat` lebih dulu (best effort, maks. 5 detik) sel
   perangkat 1`. Token tidak pernah dicatat ke log.
 - Pantau antrean: App Inspection › **Background Task Inspector**.
 
+### Foto profil: Photo Picker, kamera, Coil & upload
+
+- **Pilih dari galeri**: `PickVisualMedia` (Photo Picker), tanpa izin storage; aplikasi hanya mendapat foto yang
+  dipilih.
+- **Ambil foto**: `TakePicture` ke Uri `FileProvider` (`cache/kamera/`, `res/xml/file_paths.xml`). Manifest tidak
+  mendeklarasikan `CAMERA`, jadi tidak perlu izin kamera.
+- **Kompres** (`data/foto/KompresFoto`, di `Dispatchers.Default`): sisi terpanjang maks. 1080 px, rotasi EXIF
+  diterapkan, JPEG 80%. Foto 4000×3000 dari galeri emulator menjadi ±20 KB.
+- **Upload** (`UploadFotoWorker`): multipart `POST /profil/foto` (part `foto`), constraint `CONNECTED`, retry
+  dengan backoff. Progres dari `ProgressRequestBody` tampil di layar dan notifikasi channel `upload`. Offline →
+  "Menunggu koneksi internet…", lalu terunggah otomatis saat koneksi kembali.
+- **Avatar** (Coil 3 `AsyncImage`): `App` menyediakan `ImageLoader` dengan OkHttp aplikasi, jadi `GET /profil/foto`
+  membawa Bearer token. `avatar_url` berisi `?v=<versi>`, jadi cache berganti setelah foto diganti.
+
 ### Langkah praktik → commit
 
 | Langkah | Issue |
@@ -532,6 +546,7 @@ Logout memanggil `DELETE /perangkat` lebih dulu (best effort, maks. 5 detik) sel
 | Firebase opsional (BoM, Analytics, Crashlytics) di balik interface | #61 |
 | Notification channel, izin POST_NOTIFICATIONS, PushService FCM, deep link ke Detail | #62 |
 | WorkManager + Hilt: token FCM → `POST`/`DELETE /perangkat` | #63 |
+| Foto profil: Photo Picker, kamera FileProvider, kompres, Coil, UploadFotoWorker + notifikasi progres | #64 |
 
 ## Menjalankan
 

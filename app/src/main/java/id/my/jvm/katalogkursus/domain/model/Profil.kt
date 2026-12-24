@@ -16,4 +16,6 @@ data class Profil(
     val id: Int,
     val nama: String,
     val email: String,
+    /** URL absolut foto profil (berisi ?v=versi agar cache Coil berganti saat foto diganti); null = belum ada. */
+    val avatarUrl: String? = null,
 )
