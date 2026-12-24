@@ -25,7 +25,7 @@ git checkout sesi-4   # pindah ke hasil sesi lain
 | Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
 | Slide Sesi 3 — Networking & REST API | [`docs/sesi-3-networking-dan-rest-api.pptx`](docs/sesi-3-networking-dan-rest-api.pptx) |
 | Slide Sesi 4 — Local Database & Data Persistence | [`docs/sesi-4-local-database-dan-data-persistence.pptx`](docs/sesi-4-local-database-dan-data-persistence.pptx) |
-| Slide Sesi 5 — Advanced Android Development & Third-Party SDK (integrasi Firebase: slide 101–102, hasil praktik: 103–105) | [`docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx`](docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx) |
+| Slide Sesi 5 — Advanced Android Development & Third-Party SDK (integrasi Firebase: slide 101–103, App Distribution: 104–106, hasil praktik: 107–108) | [`docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx`](docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 | Panduan step-by-step Sesi 4 (kode kunci, screenshot, skema database, Logcat, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-4.pdf`](docs/step-by-step-katalog-kursus-sesi-4.pdf) |
@@ -489,6 +489,30 @@ File itu tidak di-commit karena repo ini publik; setiap peserta memakai project 
 Kode aplikasi tidak memanggil Firebase langsung: ViewModel memakai `AnalyticsTracker` / `CrashReporter`
 (`domain/monitoring`), dan `FirebaseModule` memilih implementasi Firebase atau no-op saat runtime (slide 14).
 
+### Firebase App Distribution
+
+Bagikan APK ke penguji (teman sekelas, mentor) sebelum rilis ke Play Store, tanpa kirim file manual
+(slide 104–106, PDF langkah 50).
+
+1. Console › **DevOps & Engagement › App Distribution** › pilih app `Katalog Kursus (prod)` › **Get started**.
+2. Plugin `com.google.firebase.appdistribution` 5.3.1 (`libs.versions.toml`, root `apply false`) diterapkan di
+   `app/build.gradle.kts` bersama plugin Firebase lain, **hanya bila** `app/google-services.json` ada.
+   Konfigurasi per flavor: `artifactType = "APK"`, `releaseNotes`, dan `groups` (opsional).
+3. Login sekali di laptop: `npm install -g firebase-tools` lalu `firebase login` (plugin memakai login CLI).
+   Di CI pakai service account (role *Firebase App Distribution Admin*) lewat `GOOGLE_APPLICATION_CREDENTIALS`.
+   Token dan file JSON service account **jangan** di-commit.
+4. Upload (varian release belum di-sign, dibahas di Sesi 6, jadi yang dibagikan `prodDebug`):
+
+   ```bash
+   ./gradlew assembleProdDebug appDistributionUploadProdDebug
+   # langsung undang grup penguji + catatan rilis sendiri:
+   ./gradlew assembleProdDebug appDistributionUploadProdDebug \
+       -Pkatalog.penguji=peserta-training -Pkatalog.catatanRilis="Perbaikan upload foto"
+   ```
+5. Console › App Distribution › **Testers & Groups**: buat grup `peserta-training` dan tambahkan email penguji
+   (email tidak ditulis di repo publik). Penguji menerima email undangan, menerima undangan, lalu mengunduh build
+   lewat aplikasi **App Tester** atau browser (izinkan instal dari sumber ini).
+
 ### Notifikasi, push FCM & deep link
 
 - **Channel** (`App.onCreate()` → `Notifier.buatChannel()`): `pengingat` (HIGH), `upload` (LOW), `promo` (DEFAULT).
@@ -568,6 +592,7 @@ authenticator, dan repository tidak berubah.
 | TokenStore terenkripsi: Android Keystore AES-GCM + DataStore `sesi` | #65 |
 | PDF step-by-step Sesi 5 (langkah 43–49, termasuk cara integrasi Firebase) | #66 |
 | Slide Sesi 5: screenshot slide 22, integrasi Firebase, hasil praktik, peta issue → commit, link repo | #67 |
+| Firebase App Distribution: plugin Gradle, upload `prodDebug`, step-by-step di PDF (langkah 50) & slide 104–106 | #68 |
 
 ## Menjalankan
 

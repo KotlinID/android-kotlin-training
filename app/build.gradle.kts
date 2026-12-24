@@ -1,3 +1,5 @@
+import com.google.firebase.appdistribution.gradle.AppDistributionExtension
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -14,6 +16,7 @@ val firebaseAktif = file("google-services.json").exists()
 if (firebaseAktif) {
     apply(plugin = libs.plugins.google.services.get().pluginId)
     apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+    apply(plugin = libs.plugins.firebase.appdistribution.get().pluginId)
 } else {
     logger.lifecycle("google-services.json tidak ada: build tanpa Firebase (lihat README › Integrasi Firebase)")
 }
@@ -169,4 +172,27 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+// Sesi 5: Firebase App Distribution (slide 104–106) — bagikan APK ke penguji sebelum rilis ke Play.
+// Hanya aktif bila google-services.json ada. Contoh upload build yang mengarah ke API asli:
+//   ./gradlew assembleProdDebug appDistributionUploadProdDebug
+//   ./gradlew assembleProdDebug appDistributionUploadProdDebug -Pkatalog.penguji=peserta-training -Pkatalog.catatanRilis="..."
+// Autentikasi TIDAK disimpan di repo: login sekali dengan Firebase CLI (`firebase login`) di laptop,
+// atau di CI set GOOGLE_APPLICATION_CREDENTIALS ke file JSON service account (role Firebase App Distribution Admin).
+// Varian release belum punya signing config (dibahas di Sesi 6), jadi yang dibagikan varian debug.
+if (firebaseAktif) {
+    // Opsional: -Pkatalog.penguji=peserta-training → undangan email terkirim ke anggota grup itu.
+    // Tanpa property ini build hanya diunggah; penguji ditambahkan dari Console › App Distribution.
+    val grupPenguji = providers.gradleProperty("katalog.penguji").orNull
+    val catatanRilis = providers.gradleProperty("katalog.catatanRilis")
+        .orElse("Katalog Kursus ${android.defaultConfig.versionName}: build latihan Sesi 5").get()
+    android.productFlavors.configureEach {
+        (this as ExtensionAware).extensions.configure<AppDistributionExtension> {
+            artifactType = "APK"
+            releaseNotes = catatanRilis
+            // Nama grup (alias), bukan email: daftar email penguji dikelola di Firebase Console, tidak masuk repo publik.
+            if (grupPenguji != null) groups = grupPenguji
+        }
+    }
 }

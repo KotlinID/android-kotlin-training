@@ -9,4 +9,5 @@ plugins {
     // Sesi 5: diterapkan di app/build.gradle.kts hanya bila app/google-services.json ada.
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics) apply false
+    alias(libs.plugins.firebase.appdistribution) apply false
 }
