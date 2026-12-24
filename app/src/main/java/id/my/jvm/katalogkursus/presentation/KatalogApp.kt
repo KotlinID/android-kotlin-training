@@ -1,5 +1,8 @@
 package id.my.jvm.katalogkursus.presentation
 
+import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivity
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.core.util.Consumer
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
@@ -28,7 +33,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.data.notifikasi.DeepLink
 import id.my.jvm.katalogkursus.presentation.artikel.ArtikelRoute
 import id.my.jvm.katalogkursus.presentation.artikel.DetailArtikelRoute
 import id.my.jvm.katalogkursus.presentation.beranda.BerandaRoute
@@ -100,6 +107,28 @@ fun KatalogApp(
         }
     }
 
+    // Sesi 5 (slide 61): MainActivity singleTop → deep link baru (tap notifikasi saat app terbuka) datang
+    // lewat onNewIntent. Deep link saat app dibuka dari nol ditangani NavHost sendiri lewat navDeepLink.
+    val activity = LocalActivity.current as? ComponentActivity
+    DisposableEffect(activity, nav) {
+        fun bukaDetail(intent: Intent) {
+            val id = DeepLink.kursusId(intent) ?: return
+            // Belum login: biarkan di Login, jangan buka Detail tanpa sesi.
+            if (nav.currentDestination?.hasRoute(Login::class) == true) return
+            nav.navigate(Detail(id)) { launchSingleTop = true }
+        }
+        // Notifikasi FCM yang ditampilkan sistem membawa kursus_id sebagai extra, bukan Uri: NavHost
+        // tidak mengenalinya, jadi ditangani manual (cold start juga). Extra dibuang setelah dipakai
+        // agar rotasi layar tidak membuka Detail lagi.
+        activity?.intent?.takeIf { it.data == null && DeepLink.kursusId(it) != null }?.let {
+            bukaDetail(it)
+            it.removeExtra(DeepLink.EXTRA_KURSUS_ID)
+        }
+        val listener = Consumer<Intent> { bukaDetail(it) }
+        activity?.addOnNewIntentListener(listener)
+        onDispose { activity?.removeOnNewIntentListener(listener) }
+    }
+
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val tampilkanBottomBar = Tab.entries.any { destination?.hasRoute(it.route::class) == true }
@@ -154,7 +183,12 @@ fun KatalogApp(
                     onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },
                 )
             }
-            composable<Detail> {
+            composable<Detail>(
+                deepLinks = listOf(
+                    navDeepLink<Detail>(basePath = DeepLink.BASE_SKEMA),
+                    navDeepLink<Detail>(basePath = DeepLink.BASE_WEB),
+                ),
+            ) {
                 DetailRoute(
                     onDaftar = { id -> nav.navigate(FormPendaftaran(id)) },
                     onLihatPeserta = { id -> nav.navigate(DaftarPeserta(id)) },

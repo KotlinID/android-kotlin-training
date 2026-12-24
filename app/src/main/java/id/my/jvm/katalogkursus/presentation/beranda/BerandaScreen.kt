@@ -85,6 +85,8 @@ fun BerandaScreen(
     modifier: Modifier = Modifier,
     showTerpilih: Boolean = false,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
+    /** Sesi 5: slot untuk kartu ajakan izin notifikasi (diisi BerandaRoute, kosong di preview). */
+    ajakan: @Composable () -> Unit = {},
 ) {
     // Visibilitas bottom sheet hanya urusan tampilan, cukup disimpan di UI.
     var sheetUrutan by rememberSaveable { mutableStateOf(false) }
@@ -137,6 +139,7 @@ fun BerandaScreen(
                 onPilih = actions.onKategori,
             )
             InfoSinkron(state.terakhirSinkron)
+            ajakan()
             if (state.isLoading) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             } else {

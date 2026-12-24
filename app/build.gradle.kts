@@ -140,6 +140,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+    implementation(libs.firebase.messaging)
     // Server tiruan di dalam aplikasi hanya untuk flavor dev (BuildConfig.MOCK_API).
     "devImplementation"(libs.okhttp.mockwebserver)
     coreLibraryDesugaring(libs.desugar.jdk.libs)

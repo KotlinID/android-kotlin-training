@@ -5,6 +5,8 @@
     <!-- Sesi 3: akses REST API & pantau status jaringan (NetworkMonitor) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Sesi 5: izin runtime Android 13+ untuk menampilkan notifikasi (diminta di Beranda) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".App"
@@ -21,6 +23,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.KatalogKursus"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -28,7 +31,42 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Sesi 5: deep link ke Detail kursus (slide 61), dicocokkan navDeepLink di KatalogApp -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="katalogkursus" android:host="kursus" />
+            </intent-filter>
+            <!-- App Link https: belum autoVerify karena server belum menyediakan /.well-known/assetlinks.json -->
+            <intent-filter tools:ignore="AppLinkWarning">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" android:host="training.jvm.my.id" android:pathPrefix="/kursus/" />
+            </intent-filter>
         </activity>
+
+        <!-- Sesi 5: penerima push FCM (slide 59) -->
+        <service
+            android:name=".data.notifikasi.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <!-- Notification payload saat app di background memakai channel & ikon ini -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="promo" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notifikasi" />
     </application>
 
 </manifest>

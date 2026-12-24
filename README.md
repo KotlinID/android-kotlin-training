@@ -487,11 +487,36 @@ File itu tidak di-commit karena repo ini publik; setiap peserta memakai project 
 Kode aplikasi tidak memanggil Firebase langsung: ViewModel memakai `AnalyticsTracker` / `CrashReporter`
 (`domain/monitoring`), dan `FirebaseModule` memilih implementasi Firebase atau no-op saat runtime (slide 14).
 
+### Notifikasi, push FCM & deep link
+
+- **Channel** (`App.onCreate()` → `Notifier.buatChannel()`): `pengingat` (HIGH), `upload` (LOW), `promo` (DEFAULT).
+- **Izin `POST_NOTIFICATIONS`** (Android 13+) diminta lewat kartu "Aktifkan notifikasi" di Beranda, bukan saat app
+  dibuka. Ditolak sekali → kartu menampilkan alasan; ditolak permanen → tombol ke Pengaturan aplikasi.
+- **Push FCM** (`data/notifikasi/PushService`): data payload `judul`, `isi`, `kursus_id`, `channel`. Notification
+  payload saat app di background ditampilkan sistem dengan channel default `promo`.
+- **Deep link ke Detail**: `katalogkursus://kursus/{id}` dan `https://training.jvm.my.id/kursus/{id}` (`navDeepLink`).
+  MainActivity `singleTop`: tap notifikasi saat app terbuka masuk lewat `onNewIntent`, bukan Activity baru.
+  Event Analytics `buka_notifikasi` (`kursus_id`) dicatat saat notifikasi dibuka.
+
+Coba tanpa Firebase Console:
+
+```bash
+# Pengaturan › "Kirim notifikasi uji" (build debug) → notifikasi kursus id 4 → tap → Detail
+adb shell am start -a android.intent.action.VIEW -d "katalogkursus://kursus/4" id.my.jvm.katalogkursus.dev
+adb shell am start -a android.intent.action.VIEW -d "https://training.jvm.my.id/kursus/2" id.my.jvm.katalogkursus.dev
+```
+
+Dengan Firebase: Console › **Messaging** › *New campaign* › Notifications, target aplikasi
+`id.my.jvm.katalogkursus.dev`, *Additional options › Custom data* `kursus_id = 4`. Tutup/minimize aplikasi dulu:
+notifikasi ditampilkan sistem, dan tap-nya membuka Detail lewat extra `kursus_id`. Token FCM sengaja tidak dicatat
+ke Logcat; token dikirim ke backend (`POST /perangkat`) di langkah berikutnya.
+
 ### Langkah praktik → commit
 
 | Langkah | Issue |
 |---|---|
 | Firebase opsional (BoM, Analytics, Crashlytics) di balik interface | #61 |
+| Notification channel, izin POST_NOTIFICATIONS, PushService FCM, deep link ke Detail | #62 |
 
 ## Menjalankan
 

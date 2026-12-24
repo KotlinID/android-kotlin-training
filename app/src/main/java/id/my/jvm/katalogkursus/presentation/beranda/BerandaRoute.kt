@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.presentation.components.pesanRes
 import id.my.jvm.katalogkursus.presentation.detail.DetailKursusScreen
+import id.my.jvm.katalogkursus.presentation.notifikasi.KartuIzinNotifikasi
 
 /**
  * Created by IntelliJ IDEA.
@@ -72,7 +73,7 @@ fun BerandaRoute(
         )
 
         if (!tablet) {
-            BerandaScreen(state = state, actions = actions, snackbar = snackbar)
+            BerandaScreen(state = state, actions = actions, snackbar = snackbar, ajakan = { KartuIzinNotifikasi() })
         } else {
             Row(Modifier.fillMaxSize()) {
                 BerandaScreen(
@@ -80,6 +81,7 @@ fun BerandaRoute(
                     actions = actions,
                     showTerpilih = true,
                     snackbar = snackbar,
+                    ajakan = { KartuIzinNotifikasi() },
                     modifier = Modifier.weight(0.45f),
                 )
                 VerticalDivider()

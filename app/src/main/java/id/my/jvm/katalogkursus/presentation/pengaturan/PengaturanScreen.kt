@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,6 +51,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import id.my.jvm.katalogkursus.BuildConfig
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.data.notifikasi.KanalNotifikasi
+import id.my.jvm.katalogkursus.data.notifikasi.Notifier
+import id.my.jvm.katalogkursus.data.notifikasi.PesanPush
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Pengaturan
 import id.my.jvm.katalogkursus.domain.model.Tema
@@ -96,7 +100,16 @@ class PengaturanViewModel @Inject constructor(
     private val dataLokal: DataLokalRepository,
     firebase: FirebaseStatus,
     private val crash: CrashReporter,
+    private val notifier: Notifier,
 ) : ViewModel() {
+
+    /**
+     * Sesi 5 (slide 98): simulasi push tanpa Firebase Console. Jalurnya sama dengan PushService:
+     * data payload → PesanPush → Notifier. false bila izin notifikasi belum diberikan.
+     */
+    fun kirimNotifikasiUji(judul: String, isi: String): Boolean = notifier.tampilkan(
+        PesanPush(judul = judul, isi = isi, kursusId = KURSUS_ID_UJI, kanal = KanalNotifikasi.PENGINGAT),
+    )
 
     /** Sesi 5: true bila app di-build dengan app/google-services.json. */
     val firebaseAktif: Boolean = firebase.aktif
@@ -164,6 +177,7 @@ fun PengaturanRoute(
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     var konfirmasiHapus by rememberSaveable { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
     if (konfirmasiHapus) {
         AlertDialog(
@@ -248,6 +262,17 @@ fun PengaturanRoute(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (BuildConfig.DEBUG) {
+                OutlinedButton(onClick = {
+                    val ok = viewModel.kirimNotifikasiUji(
+                        resources.getString(R.string.notifikasi_uji_judul),
+                        resources.getString(R.string.notifikasi_uji_isi),
+                    )
+                    if (!ok) scope.launch { snackbar.showSnackbar(resources.getString(R.string.notifikasi_uji_tidak_diizinkan)) }
+                }) {
+                    Text(stringResource(R.string.tombol_notifikasi_uji))
+                }
+            }
             // Hanya build debug: tombol yang sengaja membuat aplikasi crash tidak boleh ada di rilis.
             if (BuildConfig.DEBUG && viewModel.firebaseAktif) {
                 OutlinedButton(onClick = { viewModel.ujiCrash() }) {
@@ -259,6 +284,9 @@ fun PengaturanRoute(
 }
 
 private const val NAMA_FILE_EKSPOR = "kontak.csv"
+
+/** Kursus contoh untuk notifikasi uji: "Arsitektur Aplikasi Android" di data mock & server. */
+private const val KURSUS_ID_UJI = 4
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

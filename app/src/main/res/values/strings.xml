@@ -212,4 +212,25 @@
     <string name="pengaturan_firebase_aktif">Aktif: Analytics dan Crashlytics terhubung ke project Firebase. Data yang dikirim tidak memuat nama, email, maupun token.</string>
     <string name="pengaturan_firebase_tidak_aktif">Tidak aktif: aplikasi di-build tanpa app/google-services.json, jadi Analytics dan Crashlytics tidak mengirim apa pun.</string>
     <string name="tombol_uji_crash">Uji crash (Crashlytics)</string>
+
+    <!-- Sesi 5: izin notifikasi -->
+    <string name="izin_notif_judul">Aktifkan notifikasi</string>
+    <string name="izin_notif_isi">Dapatkan pengingat kelas dan info kursus baru langsung di HP Anda.</string>
+    <string name="izin_notif_alasan">Tanpa izin notifikasi, pengingat jadwal kelas dan status upload foto tidak bisa tampil. Izinkan sekarang?</string>
+    <string name="izin_notif_ditolak_permanen">Notifikasi dimatikan untuk aplikasi ini. Aktifkan lewat Pengaturan › Notifikasi.</string>
+    <string name="tombol_izinkan_notifikasi">Izinkan</string>
+    <string name="tombol_nanti">Nanti</string>
+    <string name="tombol_buka_pengaturan">Buka Pengaturan</string>
+
+    <!-- Sesi 5: notification channel -->
+    <string name="kanal_pengingat">Pengingat kelas</string>
+    <string name="kanal_pengingat_info">Jadwal kelas yang akan dimulai</string>
+    <string name="kanal_upload">Upload</string>
+    <string name="kanal_upload_info">Progres upload foto profil</string>
+    <string name="kanal_promo">Info &amp; promo</string>
+    <string name="kanal_promo_info">Kursus baru dan penawaran</string>
+    <string name="tombol_notifikasi_uji">Kirim notifikasi uji</string>
+    <string name="notifikasi_uji_judul">Kelas segera dimulai</string>
+    <string name="notifikasi_uji_isi">Arsitektur Aplikasi Android dimulai 15 menit lagi. Ketuk untuk membuka detail kursus.</string>
+    <string name="notifikasi_uji_tidak_diizinkan">Notifikasi belum diizinkan. Aktifkan lewat kartu di Beranda atau Pengaturan sistem.</string>
 </resources>

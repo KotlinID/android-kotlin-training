@@ -1,5 +1,6 @@
 package id.my.jvm.katalogkursus
 
+import android.content.Intent
 import android.os.Bundle
 import android.graphics.Color
 import androidx.activity.ComponentActivity
@@ -11,7 +12,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import id.my.jvm.katalogkursus.data.notifikasi.DeepLink
 import id.my.jvm.katalogkursus.domain.model.Tema
+import id.my.jvm.katalogkursus.domain.monitoring.AnalyticsTracker
+import id.my.jvm.katalogkursus.domain.monitoring.Event
 import id.my.jvm.katalogkursus.domain.repository.SettingRepository
 import id.my.jvm.katalogkursus.presentation.KatalogApp
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
@@ -34,9 +38,13 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var setting: SettingRepository
 
+    @Inject
+    lateinit var analytics: AnalyticsTracker
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null) catatBukaNotifikasi(intent)
         setContent {
             val pengaturan by setting.pengaturan.collectAsStateWithLifecycle(initialValue = null)
             val gelap = when (pengaturan?.tema) {
@@ -54,5 +62,21 @@ class MainActivity : ComponentActivity() {
                 KatalogApp()
             }
         }
+    }
+
+    /**
+     * Sesi 5: launchMode singleTop → tap notifikasi saat app terbuka masuk ke sini, bukan membuat
+     * Activity baru. Navigasi ke Detail ditangani KatalogApp lewat addOnNewIntentListener.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        catatBukaNotifikasi(intent)
+    }
+
+    private fun catatBukaNotifikasi(intent: Intent?) {
+        if (!DeepLink.dariNotifikasi(intent)) return
+        val params = DeepLink.kursusId(intent)?.let { mapOf<String, Any>("kursus_id" to it) } ?: emptyMap()
+        analytics.event(Event.BUKA_NOTIFIKASI, params)
     }
 }
