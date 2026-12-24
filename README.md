@@ -25,6 +25,7 @@ git checkout sesi-4   # pindah ke hasil sesi lain
 | Slide Sesi 2 — State Management, Navigation & Android Architecture | [`docs/sesi-2-state-management-navigation-dan-android-architecture.pptx`](docs/sesi-2-state-management-navigation-dan-android-architecture.pptx) |
 | Slide Sesi 3 — Networking & REST API | [`docs/sesi-3-networking-dan-rest-api.pptx`](docs/sesi-3-networking-dan-rest-api.pptx) |
 | Slide Sesi 4 — Local Database & Data Persistence | [`docs/sesi-4-local-database-dan-data-persistence.pptx`](docs/sesi-4-local-database-dan-data-persistence.pptx) |
+| Slide Sesi 5 — Advanced Android Development & Third-Party SDK (integrasi Firebase: slide 101–102, hasil praktik: 103–105) | [`docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx`](docs/sesi-5-advanced-android-development-dan-third-party-sdk.pptx) |
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 | Panduan step-by-step Sesi 4 (kode kunci, screenshot, skema database, Logcat, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-4.pdf`](docs/step-by-step-katalog-kursus-sesi-4.pdf) |
@@ -566,6 +567,7 @@ authenticator, dan repository tidak berubah.
 | Foto profil: Photo Picker, kamera FileProvider, kompres, Coil, UploadFotoWorker + notifikasi progres | #64 |
 | TokenStore terenkripsi: Android Keystore AES-GCM + DataStore `sesi` | #65 |
 | PDF step-by-step Sesi 5 (langkah 43–49, termasuk cara integrasi Firebase) | #66 |
+| Slide Sesi 5: screenshot slide 22, integrasi Firebase, hasil praktik, peta issue → commit, link repo | #67 |
 
 ## Menjalankan
 
