@@ -28,6 +28,7 @@ git checkout sesi-4   # pindah ke hasil sesi lain
 | Panduan step-by-step Sesi 1 & 2 (kode kunci, screenshot, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-1-2.pdf`](docs/step-by-step-katalog-kursus-sesi-1-2.pdf) |
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 | Panduan step-by-step Sesi 4 (kode kunci, screenshot, skema database, Logcat, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-4.pdf`](docs/step-by-step-katalog-kursus-sesi-4.pdf) |
+| Panduan step-by-step Sesi 5 (integrasi Firebase, notifikasi & FCM, WorkManager, foto profil, Keystore, screenshot) | [`docs/step-by-step-katalog-kursus-sesi-5.pdf`](docs/step-by-step-katalog-kursus-sesi-5.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
@@ -564,6 +565,7 @@ authenticator, dan repository tidak berubah.
 | WorkManager + Hilt: token FCM → `POST`/`DELETE /perangkat` | #63 |
 | Foto profil: Photo Picker, kamera FileProvider, kompres, Coil, UploadFotoWorker + notifikasi progres | #64 |
 | TokenStore terenkripsi: Android Keystore AES-GCM + DataStore `sesi` | #65 |
+| PDF step-by-step Sesi 5 (langkah 43–49, termasuk cara integrasi Firebase) | #66 |
 
 ## Menjalankan
 
