@@ -1,3 +1,5 @@
+# Sesi 6 (slide 89–90): quality gate di setiap push & pull request.
+# Urutan dari yang paling cepat gagal: gaya kode → analisis statis → unit test + coverage → lint → build.
 name: Android CI
 
 on:
@@ -16,9 +18,9 @@ permissions:
 
 jobs:
   build:
-    name: Build, Lint & Test
+    name: Quality gate, Test & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,14 +34,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build debug APK (dev & prod)
-        run: ./gradlew assembleDebug
+      - name: Gaya kode (ktlint)
+        run: ./gradlew ktlintCheck
 
-      - name: Lint
+      - name: Analisis statis (detekt)
+        run: ./gradlew detekt
+
+      - name: Unit test (dev & prod)
+        run: ./gradlew testDevDebugUnitTest testProdDebugUnitTest
+
+      - name: Coverage minimum (Kover)
+        run: ./gradlew koverVerifyDevDebug koverHtmlReportDevDebug koverXmlReportDevDebug
+
+      - name: Android Lint (isu baru di luar baseline)
         run: ./gradlew lintDevDebug lintProdDebug
 
-      - name: Unit test
-        run: ./gradlew testDevDebugUnitTest testProdDebugUnitTest
+      - name: Build debug APK & release tanpa signing (cek R8)
+        run: ./gradlew assembleDebug assembleProdRelease
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v7
@@ -48,11 +59,16 @@ jobs:
           path: app/build/outputs/apk/*/debug/*.apk
           retention-days: 7
 
-      - name: Upload lint report
+      - name: Upload laporan (test, coverage, lint, detekt, ktlint)
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: lint-report
-          path: app/build/reports/lint-results-*Debug.html
+          name: laporan-kualitas
+          path: |
+            app/build/reports/tests/
+            app/build/reports/kover/
+            app/build/reports/lint-results-*Debug.html
+            app/build/reports/detekt/
+            app/build/reports/ktlint/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14

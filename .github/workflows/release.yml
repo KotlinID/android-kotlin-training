@@ -1,0 +1,103 @@
+# Sesi 6 (slide 80, 90, 92–94): build rilis saat tag SemVer di-push.
+#   git tag -a v1.6.0 -m "Rilis 1.6.0" && git push origin v1.6.0
+#
+# Secret (Settings › Secrets and variables › Actions) — semuanya OPSIONAL:
+#   KEYSTORE_BASE64      isi upload keystore dalam Base64 (base64 -i upload.jks | pbcopy)
+#   KS_PASS, KS_ALIAS, KEY_PASS
+#   GOOGLE_SERVICES_JSON_BASE64   app/google-services.json dalam Base64 (Firebase: Crashlytics, App Distribution)
+#   FIREBASE_SA_BASE64   JSON service account (role Firebase App Distribution Admin) dalam Base64
+# Tanpa secret keystore, AAB tetap dibuat tetapi TIDAK di-sign (tidak bisa diunggah ke Play).
+name: Android Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Bundle prodRelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ADA_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
+      ADA_FIREBASE: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 != '' }}
+      ADA_FIREBASE_SA: ${{ secrets.FIREBASE_SA_BASE64 != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Tag harus sama dengan versionName
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          versi=$(sed -n 's/^val versiAplikasi = "\(.*\)"/\1/p' app/build.gradle.kts)
+          if [ "v$versi" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME tidak sama dengan versionName $versi di app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: versionCode dari nomor build CI
+        run: |
+          # 10600 = versionCode SemVer 1.6.0; nomor run menjamin selalu naik di setiap unggahan.
+          echo "BUILD_NUMBER=$((10600 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+
+      - name: Decode keystore
+        if: env.ADA_KEYSTORE == 'true'
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "KS_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+
+      - name: Peringatan tanpa keystore
+        if: env.ADA_KEYSTORE != 'true'
+        run: echo "::warning::Secret KEYSTORE_BASE64 belum diisi — AAB dibuat tanpa signing."
+
+      - name: Decode google-services.json
+        if: env.ADA_FIREBASE == 'true'
+        run: echo "${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}" | base64 -d > app/google-services.json
+
+      - name: Quality gate singkat
+        run: ./gradlew ktlintCheck detekt testProdDebugUnitTest
+
+      - name: Build AAB & APK prodRelease
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: ./gradlew bundleProdRelease assembleProdRelease
+
+      - name: Firebase App Distribution (opsional)
+        if: env.ADA_FIREBASE == 'true' && env.ADA_FIREBASE_SA == 'true' && env.ADA_KEYSTORE == 'true'
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_ALIAS: ${{ secrets.KS_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          echo "${{ secrets.FIREBASE_SA_BASE64 }}" | base64 -d > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          ./gradlew appDistributionUploadProdRelease -Pkatalog.catatanRilis="Rilis $GITHUB_REF_NAME"
+
+      - name: Upload AAB, APK & mapping.txt
+        uses: actions/upload-artifact@v7
+        with:
+          name: katalog-kursus-${{ github.ref_name }}
+          path: |
+            app/build/outputs/bundle/prodRelease/*.aab
+            app/build/outputs/apk/prod/release/*.apk
+            app/build/outputs/mapping/prodRelease/mapping.txt
+          retention-days: 30
+
+      - name: Bersihkan file rahasia
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" "$RUNNER_TEMP/firebase-sa.json" app/google-services.json

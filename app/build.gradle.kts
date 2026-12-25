@@ -295,13 +295,14 @@ dependencies {
 //   ./gradlew assembleProdDebug appDistributionUploadProdDebug -Pkatalog.penguji=peserta-training -Pkatalog.catatanRilis="..."
 // Autentikasi TIDAK disimpan di repo: login sekali dengan Firebase CLI (`firebase login`) di laptop,
 // atau di CI set GOOGLE_APPLICATION_CREDENTIALS ke file JSON service account (role Firebase App Distribution Admin).
-// Varian release belum punya signing config (dibahas di Sesi 6), jadi yang dibagikan varian debug.
+// Sesi 6: varian release sudah bisa di-sign (signingConfigs di atas), jadi build yang mirip rilis Play juga bisa dibagikan:
+//   ./gradlew assembleProdRelease appDistributionUploadProdRelease   (dipakai .github/workflows/release.yml)
 if (firebaseAktif) {
     // Opsional: -Pkatalog.penguji=peserta-training → undangan email terkirim ke anggota grup itu.
     // Tanpa property ini build hanya diunggah; penguji ditambahkan dari Console › App Distribution.
     val grupPenguji = providers.gradleProperty("katalog.penguji").orNull
     val catatanRilis = providers.gradleProperty("katalog.catatanRilis")
-        .orElse("Katalog Kursus ${android.defaultConfig.versionName}: build latihan Sesi 5").get()
+        .orElse("Katalog Kursus ${android.defaultConfig.versionName}").get()
     android.productFlavors.configureEach {
         (this as ExtensionAware).extensions.configure<AppDistributionExtension> {
             artifactType = "APK"
