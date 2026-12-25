@@ -4,19 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import id.my.jvm.katalogkursus.data.repository.FakeKursusRepository
 import id.my.jvm.katalogkursus.domain.model.Urutan
 import id.my.jvm.katalogkursus.domain.usecase.GetKursusAktifUseCase
-import kotlinx.coroutines.Dispatchers
+import id.my.jvm.katalogkursus.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -42,11 +39,9 @@ class BerandaViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
     }
 
-    @Before
-    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
-
-    @After
-    fun tearDown() = Dispatchers.resetMain()
+    // Sesi 6 (slide 21): pengganti setMain/resetMain manual.
+    @get:Rule
+    val mainRule = MainDispatcherRule()
 
     @Test
     fun `state awal loading lalu berisi semua kursus`() = runTest {

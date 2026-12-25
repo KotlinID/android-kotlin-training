@@ -21,6 +21,9 @@ if (firebaseAktif) {
     logger.lifecycle("google-services.json tidak ada: build tanpa Firebase (lihat README › Integrasi Firebase)")
 }
 
+// Sesi 6: classpath terpisah hanya untuk mengambil jar byte-buddy-agent milik MockK (lihat testOptions).
+val mockkAgent: Configuration by configurations.creating { isTransitive = true }
+
 android {
     namespace = "id.my.jvm.katalogkursus"
     compileSdk {
@@ -92,6 +95,11 @@ android {
         unitTests.isReturnDefaultValues = true
         // Sesi 4: Robolectric (test DAO & migrasi Room di JVM) butuh resource & asset Android.
         unitTests.isIncludeAndroidResources = true
+        // Sesi 6: MockK butuh Java agent (ByteBuddy). Attach saat runtime diblokir/tidak stabil di JDK 21+,
+        // jadi agent dimuat sejak JVM test start lewat -javaagent (versi mengikuti dependency MockK).
+        unitTests.all { test ->
+            test.jvmArgs("-javaagent:" + mockkAgent.files.first { it.name.startsWith("byte-buddy-agent") }.path)
+        }
     }
     // Skema Room (schemas/*.json) dibaca MigrationTestHelper dari assets (slide 43). Robolectric memakai
     // assets varian aplikasi, bukan source set test → tambahkan hanya ke build type debug, tidak ikut release.
@@ -166,6 +174,10 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.work.testing)
+    // Sesi 6: MockK (mock/verify/slot) & Turbine (uji Flow/StateFlow)
+    testImplementation(libs.mockk)
+    mockkAgent(libs.mockk)
+    testImplementation(libs.turbine)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

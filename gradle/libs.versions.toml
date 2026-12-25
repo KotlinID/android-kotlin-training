@@ -30,6 +30,9 @@ firebaseBom = "35.3.0"
 googleServices = "4.6.0"
 firebaseCrashlyticsPlugin = "3.0.8"
 firebaseAppDistributionPlugin = "5.3.1"
+# Sesi 6
+mockk = "1.14.13"
+turbine = "1.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -79,6 +82,8 @@ androidx-room-paging = { group = "androidx.room", name = "room-paging", version.
 androidx-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 androidx-test-core = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 # Sesi 5: versi library Firebase mengikuti BoM (tanpa version.ref)
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
