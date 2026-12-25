@@ -10,6 +10,7 @@ dibangun bertahap per sesi dengan Kotlin dan Jetpack Compose.
 | `sesi-3` | Sesi 3 — Networking & REST API |
 | `sesi-4` | Sesi 4 — Local Database & Data Persistence |
 | `sesi-5` | Sesi 5 — Advanced Android Development & Third-Party SDK |
+| `sesi-6` | Sesi 6 — Testing, Debugging, Deployment & Capstone Project |
 
 ```bash
 git clone https://github.com/KotlinID/android-kotlin-training.git
@@ -30,6 +31,7 @@ git checkout sesi-4   # pindah ke hasil sesi lain
 | Panduan step-by-step Sesi 3 (kode kunci, screenshot, log OkHttp, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-3.pdf`](docs/step-by-step-katalog-kursus-sesi-3.pdf) |
 | Panduan step-by-step Sesi 4 (kode kunci, screenshot, skema database, Logcat, troubleshooting) | [`docs/step-by-step-katalog-kursus-sesi-4.pdf`](docs/step-by-step-katalog-kursus-sesi-4.pdf) |
 | Panduan step-by-step Sesi 5 (integrasi Firebase, notifikasi & FCM, WorkManager, foto profil, Keystore, screenshot) | [`docs/step-by-step-katalog-kursus-sesi-5.pdf`](docs/step-by-step-katalog-kursus-sesi-5.pdf) |
+| Panduan step-by-step Sesi 6 (unit/UI/integration test, Kover, Lint/ktlint/detekt, LeakCanary & StrictMode, signing & R8, CI/CD, checklist Capstone) | [`docs/step-by-step-katalog-kursus-sesi-6.pdf`](docs/step-by-step-katalog-kursus-sesi-6.pdf) |
 
 ## Sesi 1 — Setup Kotlin & Jetpack Compose UI
 
@@ -594,6 +596,72 @@ authenticator, dan repository tidak berubah.
 | Slide Sesi 5: screenshot slide 22, integrasi Firebase, hasil praktik, peta issue → commit, link repo | #67 |
 | Firebase App Distribution: plugin Gradle, upload `prodDebug`, step-by-step di PDF (langkah 50) & slide 104–106 | #68 |
 
+## Sesi 6 — Testing, Debugging, Deployment & Capstone Project
+
+Branch `sesi-6` tidak menambah fitur untuk pengguna; aplikasi dibuat **layak rilis** dan memenuhi kriteria
+Capstone (slide 97, 98, 103). Panduan lengkap: [`docs/step-by-step-katalog-kursus-sesi-6.pdf`](docs/step-by-step-katalog-kursus-sesi-6.pdf).
+
+### Testing
+
+| Jenis | Lokasi | Isi |
+|---|---|---|
+| Unit (JVM, 114 test) | `app/src/test` | ViewModel (MockK, Turbine, `MainDispatcherRule`, `SavedStateHandle`), use case, validator (parameterized), repository (MockWebServer), DAO & migrasi (Robolectric), worker |
+| Compose UI | `app/src/androidTest/.../login` | `LoginScreenTest` dengan `testTag` (`presentation/components/TestTag.kt`) |
+| Integrasi / E2E | `app/src/androidTest/.../alur` | Hilt (`HiltTestRunner`, `@TestInstallIn`): login → detail → daftar → snackbar + event analytics |
+| Coverage | Kover | `koverVerifyDevDebug` minimal 50% (line ±55%) |
+
+```bash
+./gradlew testDevDebugUnitTest testProdDebugUnitTest      # unit test
+./gradlew connectedDevDebugAndroidTest                     # UI & E2E di emulator/HP (flavor dev, server tiruan)
+./gradlew koverHtmlReportDevDebug koverVerifyDevDebug      # app/build/reports/kover/htmlDevDebug/index.html
+```
+
+### Kualitas kode & debugging
+
+- **Android Lint** dengan baseline (`app/lint-baseline.xml`), **ktlint** (aturan di `.editorconfig`) dan
+  **detekt** (`config/detekt.yml`, `app/detekt-baseline.xml`). Build hanya gagal untuk isu baru.
+- **LeakCanary** (debug saja): buka aplikasi *Leaks* di launcher.
+- **StrictMode** (debug saja, `util/StrictModeDebug.kt`): filter Logcat `package:mine tag:StrictMode`.
+
+```bash
+./gradlew ktlintCheck            # ktlintFormat untuk memperbaiki otomatis
+./gradlew detekt
+./gradlew lintDevDebug lintProdDebug
+```
+
+### Release
+
+- Versi SemVer di `app/build.gradle.kts` (`versiAplikasi = "1.6.0"` → versionCode 10600, atau `BUILD_NUMBER` dari CI).
+- Signing dari `keystore.properties` (salin dari `keystore.properties.example`, **tidak di-commit**) atau env
+  `KS_FILE`, `KS_PASS`, `KS_ALIAS`, `KEY_PASS`. Tanpa kredensial, release dibuat tanpa signing.
+- R8 memproses seluruh kode aplikasi; aturan tambahan di `app/proguard-rules.pro`. Simpan
+  `app/build/outputs/mapping/prodRelease/mapping.txt` untuk `retrace`.
+
+```bash
+./gradlew bundleProdRelease assembleProdRelease   # AAB + APK + mapping.txt
+```
+
+### CI/CD
+
+- `.github/workflows/ci.yml`: ktlint → detekt → unit test → Kover verify → Lint → build debug & release, dan
+  laporan diunggah sebagai artifact `laporan-kualitas`.
+- `.github/workflows/release.yml`: jalan saat tag `v*.*.*` di-push (`git tag -a v1.6.0 -m "…" && git push origin v1.6.0`).
+  Membuat AAB ter-sign + mapping. Secret opsional: `KEYSTORE_BASE64`, `KS_PASS`, `KS_ALIAS`, `KEY_PASS`,
+  `GOOGLE_SERVICES_JSON_BASE64`, `FIREBASE_SA_BASE64` (App Distribution).
+
+### Langkah praktik → commit
+
+| Langkah | Issue |
+|---|---|
+| Unit test: MockK, Turbine, `MainDispatcherRule`, test Detail/Form ViewModel, parameterized test | #69 |
+| Compose UI test dengan `testTag` + integration test Hilt (login → detail → daftar) | #70 |
+| Code coverage Kover + batas minimum 50% | #71 |
+| Android Lint + baseline, ktlint (`.editorconfig`), detekt + baseline | #72 |
+| LeakCanary & StrictMode, perbaikan akses disk di main thread | #73 |
+| Release signing, SemVer/versionCode, R8 seluruh aplikasi + keep rules | #74 |
+| CI quality gate + workflow release (AAB ter-sign, mapping, App Distribution opsional) | #75 |
+| PDF step-by-step Sesi 6 (langkah 51–58) & README | #76 |
+
 ## Menjalankan
 
 Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 37.
@@ -604,6 +672,7 @@ Kebutuhan: Android Studio terbaru, JDK 25 (dipakai Gradle daemon), Android SDK 3
 ./gradlew lintDevDebug lintProdDebug                     # lint per flavor
 ./gradlew testDevDebugUnitTest testProdDebugUnitTest     # unit test
 ./gradlew assembleProdRelease                            # build release (R8)
+./gradlew ktlintCheck detekt koverVerifyDevDebug         # quality gate Sesi 6 (lihat bagian Sesi 6)
 ```
 
 > Di branch `sesi-1` belum ada flavor: pakai `./gradlew assembleDebug` dan `./gradlew lintDebug`.
