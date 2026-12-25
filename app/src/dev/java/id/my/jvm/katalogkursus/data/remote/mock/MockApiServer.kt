@@ -83,7 +83,8 @@ class MockApiServer @Inject constructor(@ApplicationContext context: Context) : 
      * yang menyimpannya di database. Tanpa ini, setelah aplikasi ditutup server mock "lupa" semua token,
      * sehingga sesi terenkripsi yang dipulihkan EncryptedTokenStore langsung ditolak.
      */
-    private val refreshTersimpan = context.getSharedPreferences("mock_api_refresh", Context.MODE_PRIVATE)
+    // Sesi 6 (StrictMode): dibuka saat request pertama di thread server, bukan saat Hilt membuat objek ini di main thread.
+    private val refreshTersimpan by lazy { context.getSharedPreferences("mock_api_refresh", Context.MODE_PRIVATE) }
     private val pendaftaran = ConcurrentHashMap.newKeySet<String>() // "kursusId|email"
     private val peserta = CopyOnWriteArrayList<Pair<Int, PesertaDto>>() // kursusId → peserta, urutan daftar
     private val idPeserta = AtomicLong()

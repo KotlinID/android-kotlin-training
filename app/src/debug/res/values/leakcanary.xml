@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sesi 6 (slide 61): LeakCanary otomatis mati bila org.junit.Test ada di classpath (dianggap sedang test).
+    Flavor dev membawa JUnit lewat okhttp mockwebserver (server tiruan), jadi penanda "sedang test"
+    diganti dengan kelas yang hanya ada di APK instrumented test (Hilt testing).
+-->
+<resources>
+    <string name="leak_canary_test_class_name" translatable="false">dagger.hilt.android.testing.HiltTestApplication</string>
+</resources>

@@ -252,6 +252,8 @@ dependencies {
     androidTestImplementation(libs.androidx.work.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+    // Sesi 6 (slide 60–61): deteksi memory leak otomatis, hanya di build debug (tanpa kode inisialisasi).
+    debugImplementation(libs.leakcanary.android)
 }
 
 // Sesi 5: Firebase App Distribution (slide 104–106) — bagikan APK ke penguji sebelum rilis ke Play.

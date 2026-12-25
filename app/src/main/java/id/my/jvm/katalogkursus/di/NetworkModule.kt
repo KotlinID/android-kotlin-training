@@ -78,22 +78,27 @@ object NetworkModule {
         .authenticator(authenticator)
         .build()
 
+    /**
+     * Sesi 6 (slide 67): `callFactory` + `dagger.Lazy` → OkHttpClient (cache di disk, inisialisasi TLS) baru dibuat
+     * saat request pertama, bukan saat ViewModel disuntik di main thread. App juga memanaskannya di Dispatchers.IO.
+     */
     @Provides
     @Singleton
-    fun retrofit(@BaseUrl baseUrl: HttpUrl, client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
+    fun retrofit(@BaseUrl baseUrl: HttpUrl, client: dagger.Lazy<OkHttpClient>, json: Json): Retrofit = Retrofit.Builder()
         .baseUrl(baseUrl) // wajib diakhiri "/"
-        .client(client)
+        .callFactory { client.get().newCall(it) }
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
         .build()
 
     @Provides
     @Singleton
     @TanpaAuth
-    fun retrofitTanpaAuth(@BaseUrl baseUrl: HttpUrl, @TanpaAuth client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
-        .baseUrl(baseUrl)
-        .client(client)
-        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .build()
+    fun retrofitTanpaAuth(@BaseUrl baseUrl: HttpUrl, @TanpaAuth client: dagger.Lazy<OkHttpClient>, json: Json): Retrofit =
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .callFactory { client.get().newCall(it) }
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
 
     @Provides
     @Singleton
