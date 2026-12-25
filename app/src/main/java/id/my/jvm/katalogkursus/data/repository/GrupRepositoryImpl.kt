@@ -25,18 +25,15 @@ import kotlinx.coroutines.flow.map
  * Time: 07.10
  */
 @Singleton
-class GrupRepositoryImpl @Inject constructor(
-    private val dao: GrupDao,
-) : GrupRepository {
+class GrupRepositoryImpl @Inject constructor(private val dao: GrupDao) : GrupRepository {
 
     override fun ringkasan(): Flow<List<Grup>> = dao.ringkasan().map { list -> list.map { it.toDomain() } }
 
-    override fun anggota(grupId: Long): Flow<Pair<Grup, List<Kontak>>?> =
-        dao.grupDenganKontak(grupId).map { relasi ->
-            relasi?.let { r ->
-                r.grup.toDomain(jumlah = r.kontak.size) to r.kontak.map { it.toDomain() }.sortedBy { it.nama.lowercase() }
-            }
+    override fun anggota(grupId: Long): Flow<Pair<Grup, List<Kontak>>?> = dao.grupDenganKontak(grupId).map { relasi ->
+        relasi?.let { r ->
+            r.grup.toDomain(jumlah = r.kontak.size) to r.kontak.map { it.toDomain() }.sortedBy { it.nama.lowercase() }
         }
+    }
 
     override suspend fun tambah(nama: String): AppResult<Long> {
         val bersih = nama.trim()

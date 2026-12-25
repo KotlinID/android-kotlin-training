@@ -25,13 +25,13 @@ import id.my.jvm.katalogkursus.domain.monitoring.Event
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
 import id.my.jvm.katalogkursus.fake.FakeAnalyticsTracker
 import id.my.jvm.katalogkursus.presentation.components.TestTag
+import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.

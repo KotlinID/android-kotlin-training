@@ -47,23 +47,14 @@ import id.my.jvm.katalogkursus.util.keTanggalLokal
  */
 
 @Composable
-fun DetailArtikelRoute(
-    onKembali: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: DetailArtikelViewModel = hiltViewModel(),
-) {
+fun DetailArtikelRoute(onKembali: () -> Unit, modifier: Modifier = Modifier, viewModel: DetailArtikelViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     DetailArtikelScreen(state = state, onKembali = onKembali, onCobaLagi = viewModel::muat, modifier = modifier)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DetailArtikelScreen(
-    state: DetailArtikelUiState,
-    onKembali: () -> Unit,
-    onCobaLagi: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun DetailArtikelScreen(state: DetailArtikelUiState, onKembali: () -> Unit, onCobaLagi: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(
         modifier = modifier,
         topBar = {

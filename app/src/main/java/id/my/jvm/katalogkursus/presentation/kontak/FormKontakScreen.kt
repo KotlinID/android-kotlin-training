@@ -11,11 +11,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -83,10 +83,10 @@ fun FormKontakScreen(
     onTelepon: (String) -> Unit,
     onEmail: (String) -> Unit,
     onSimpan: () -> Unit,
-    onAlamat: (String) -> Unit = {},
-    onGrup: (Long?) -> Unit = {},
     onKembali: () -> Unit,
     modifier: Modifier = Modifier,
+    onAlamat: (String) -> Unit = {},
+    onGrup: (Long?) -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier,
@@ -206,7 +206,11 @@ private fun FormKontakPreview() {
     KatalogKursusTheme {
         FormKontakScreen(
             state = FormKontakUiState(nama = "Kenny", telepon = "0812", errTelepon = FormKontakViewModel.ERR_FORMAT),
-            onNama = {}, onTelepon = {}, onEmail = {}, onSimpan = {}, onKembali = {},
+            onNama = {},
+            onTelepon = {},
+            onEmail = {},
+            onSimpan = {},
+            onKembali = {},
         )
     }
 }

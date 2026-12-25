@@ -51,12 +51,7 @@ import id.my.jvm.katalogkursus.presentation.kontak.AvatarKontak
 /** Daftar grup dari view RingkasanGrup (slide 55, 87): nama + jumlah anggota. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GrupRoute(
-    onBuka: (Long) -> Unit,
-    onKembali: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: GrupViewModel = hiltViewModel(),
-) {
+fun GrupRoute(onBuka: (Long) -> Unit, onKembali: () -> Unit, modifier: Modifier = Modifier, viewModel: GrupViewModel = hiltViewModel()) {
     val daftar by viewModel.grup.collectAsStateWithLifecycle()
     val errorTambah by viewModel.errorTambah.collectAsStateWithLifecycle()
     var dialogTambah by rememberSaveable { mutableStateOf(false) }

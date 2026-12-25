@@ -165,6 +165,7 @@ class FormKontakViewModel @Inject constructor(
             )
             when (val hasil = repo.simpan(kontak)) {
                 is AppResult.Ok -> status.update { it.copy(menyimpan = false, tersimpan = true) }
+
                 is AppResult.Err -> status.update {
                     it.copy(menyimpan = false, errTeleponServer = hasil.fields[KontakRepositoryImpl.FIELD_TELEPON])
                 }

@@ -29,11 +29,7 @@ data class KursusDto(
 )
 
 @Serializable
-data class PendaftaranRequest(
-    val nama: String,
-    val email: String,
-    val level: String,
-)
+data class PendaftaranRequest(val nama: String, val email: String, val level: String)
 
 /** Satu baris `GET /kursus/{id}/pendaftaran` (butuh Bearer). */
 @Serializable

@@ -35,9 +35,7 @@ import kotlinx.coroutines.flow.map
  * agar urutan enum boleh berubah tanpa merusak data lama.
  */
 @Singleton
-class SettingRepositoryImpl @Inject constructor(
-    private val dataStore: DataStore<Preferences>,
-) : SettingRepository {
+class SettingRepositoryImpl @Inject constructor(private val dataStore: DataStore<Preferences>) : SettingRepository {
 
     override val pengaturan: Flow<Pengaturan> = dataStore.data
         .catch { e ->

@@ -47,22 +47,24 @@ class PerangkatTest {
     fun setUp() {
         server = MockWebServer().apply { start() }
         val api = server.retrofit().create<PerangkatApi>()
-        repo = PerangkatRepository(api, object : PushTokenProvider {
-            override suspend fun token(): String? = tokenFirebase
-        })
+        repo = PerangkatRepository(
+            api,
+            object : PushTokenProvider {
+                override suspend fun token(): String? = tokenFirebase
+            },
+        )
     }
 
     @After
     fun tearDown() = server.shutdown()
 
-    private fun worker(token: String? = null): KirimTokenWorker =
-        TestListenableWorkerBuilder<KirimTokenWorker>(context)
-            .setInputData(workDataOf(KirimTokenWorker.KEY_TOKEN to token))
-            .setWorkerFactory(object : WorkerFactory() {
-                override fun createWorker(appContext: Context, workerClassName: String, params: WorkerParameters): ListenableWorker =
-                    KirimTokenWorker(appContext, params, repo, tokenStore)
-            })
-            .build()
+    private fun worker(token: String? = null): KirimTokenWorker = TestListenableWorkerBuilder<KirimTokenWorker>(context)
+        .setInputData(workDataOf(KirimTokenWorker.KEY_TOKEN to token))
+        .setWorkerFactory(object : WorkerFactory() {
+            override fun createWorker(appContext: Context, workerClassName: String, params: WorkerParameters): ListenableWorker =
+                KirimTokenWorker(appContext, params, repo, tokenStore)
+        })
+        .build()
 
     @Test
     fun `daftar mengirim POST perangkat dengan token, platform dan model`() = runTest {

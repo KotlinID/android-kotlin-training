@@ -7,10 +7,10 @@ import id.my.jvm.katalogkursus.data.perangkat.PerangkatSync
 import id.my.jvm.katalogkursus.data.remote.api.AuthApi
 import id.my.jvm.katalogkursus.data.remote.dto.LoginRequest
 import id.my.jvm.katalogkursus.data.util.safeCall
+import id.my.jvm.katalogkursus.di.BaseUrl
 import id.my.jvm.katalogkursus.domain.model.AppResult
 import id.my.jvm.katalogkursus.domain.model.Profil
 import id.my.jvm.katalogkursus.domain.model.map
-import id.my.jvm.katalogkursus.di.BaseUrl
 import id.my.jvm.katalogkursus.domain.repository.AuthRepository
 import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
@@ -57,11 +57,10 @@ class AuthRepositoryImpl @Inject constructor(
         tokenStore.hapus()
     }
 
-    override suspend fun profil(): AppResult<Profil> =
-        safeCall(TAG) { api.profil() }.map {
-            // avatar_url dari server relatif ("profil/foto?v=..."), di-resolve terhadap base URL flavor.
-            Profil(id = it.id, nama = it.nama, email = it.email, avatarUrl = it.avatarUrl?.let { u -> baseUrl.resolve(u)?.toString() })
-        }
+    override suspend fun profil(): AppResult<Profil> = safeCall(TAG) { api.profil() }.map {
+        // avatar_url dari server relatif ("profil/foto?v=..."), di-resolve terhadap base URL flavor.
+        Profil(id = it.id, nama = it.nama, email = it.email, avatarUrl = it.avatarUrl?.let { u -> baseUrl.resolve(u)?.toString() })
+    }
 
     private companion object {
         const val TAG = "Auth"

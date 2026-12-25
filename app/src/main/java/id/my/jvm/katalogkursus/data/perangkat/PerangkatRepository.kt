@@ -23,10 +23,7 @@ import javax.inject.Singleton
 
 /** Mendaftarkan / mencabut token push perangkat di backend. Token tidak pernah dicatat ke log. */
 @Singleton
-class PerangkatRepository @Inject constructor(
-    private val api: PerangkatApi,
-    private val pushToken: PushTokenProvider,
-) {
+class PerangkatRepository @Inject constructor(private val api: PerangkatApi, private val pushToken: PushTokenProvider) {
     /** Token yang diberikan, atau token saat ini dari Firebase. null = push tidak tersedia. */
     suspend fun tokenSekarang(token: String? = null): String? =
         token?.takeIf { it.isNotBlank() } ?: runCatching { pushToken.token() }.getOrNull()
@@ -35,9 +32,8 @@ class PerangkatRepository @Inject constructor(
         safeCall(TAG) { api.daftar(PerangkatRequest(token = token, platform = PLATFORM, model = model())) }
             .also { if (it is AppResult.Ok) KatalogLog.berhasil(TAG, "Token push terdaftar di server") }
 
-    suspend fun hapus(token: String): AppResult<Unit> =
-        safeCall(TAG) { api.hapus(HapusPerangkatRequest(token)) }
-            .also { if (it is AppResult.Ok) KatalogLog.berhasil(TAG, "Token push dicabut dari server") }
+    suspend fun hapus(token: String): AppResult<Unit> = safeCall(TAG) { api.hapus(HapusPerangkatRequest(token)) }
+        .also { if (it is AppResult.Ok) KatalogLog.berhasil(TAG, "Token push dicabut dari server") }
 
     private fun model(): String = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(MAKS_MODEL)
 

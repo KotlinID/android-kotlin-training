@@ -35,7 +35,10 @@ data class Kursus(
 
 /** Pilihan urutan daftar kursus. */
 enum class Urutan {
-    JUDUL, TERMURAH, TERPOPULER;
+    JUDUL,
+    TERMURAH,
+    TERPOPULER,
+    ;
 
     fun terapkan(daftar: List<Kursus>): List<Kursus> = when (this) {
         JUDUL -> daftar.sortedBy { it.judul }
@@ -45,11 +48,7 @@ enum class Urutan {
 }
 
 /** Kriteria daftar kursus yang sedang tampil. */
-data class FilterKursus(
-    val kategori: String = Kursus.SEMUA,
-    val query: String = "",
-    val urutan: Urutan = Urutan.JUDUL,
-) {
+data class FilterKursus(val kategori: String = Kursus.SEMUA, val query: String = "", val urutan: Urutan = Urutan.JUDUL) {
     fun terapkan(daftar: List<Kursus>): List<Kursus> = daftar
         .filter { kategori == Kursus.SEMUA || it.kategori == kategori }
         .filter { it.judul.contains(query.trim(), ignoreCase = true) }
@@ -57,9 +56,4 @@ data class FilterKursus(
 }
 
 /** Data pendaftaran peserta ke sebuah kursus. */
-data class Pendaftaran(
-    val kursusId: Int,
-    val nama: String,
-    val email: String,
-    val level: String,
-)
+data class Pendaftaran(val kursusId: Int, val nama: String, val email: String, val level: String)

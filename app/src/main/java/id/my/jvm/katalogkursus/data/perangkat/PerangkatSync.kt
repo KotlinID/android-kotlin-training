@@ -21,10 +21,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /** Pintu masuk dari login, logout, dan PushService. */
 @Singleton
-class PerangkatSync @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val perangkat: PerangkatRepository,
-) {
+class PerangkatSync @Inject constructor(@ApplicationContext private val context: Context, private val perangkat: PerangkatRepository) {
     private val workManager get() = WorkManager.getInstance(context)
 
     /** Setelah login atau saat FCM memberi token baru. */

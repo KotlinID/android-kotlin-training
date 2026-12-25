@@ -167,11 +167,7 @@ class PengaturanViewModel @Inject constructor(
 }
 
 @Composable
-fun PengaturanRoute(
-    onKembali: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: PengaturanViewModel = hiltViewModel(),
-) {
+fun PengaturanRoute(onKembali: () -> Unit, modifier: Modifier = Modifier, viewModel: PengaturanViewModel = hiltViewModel()) {
     val pengaturan by viewModel.pengaturan.collectAsStateWithLifecycle()
     val sibuk by viewModel.sibuk.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -342,13 +338,7 @@ fun PengaturanScreen(
 }
 
 @Composable
-private fun <T> GrupPilihan(
-    @StringRes judul: Int,
-    opsi: List<T>,
-    terpilih: T,
-    label: (T) -> Int,
-    onPilih: (T) -> Unit,
-) {
+private fun <T> GrupPilihan(@StringRes judul: Int, opsi: List<T>, terpilih: T, label: (T) -> Int, onPilih: (T) -> Unit) {
     Text(stringResource(judul), style = MaterialTheme.typography.titleMedium)
     Column(Modifier.selectableGroup()) {
         opsi.forEach { item ->

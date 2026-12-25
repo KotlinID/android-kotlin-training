@@ -22,10 +22,7 @@ import org.junit.runners.Parameterized
  * jadi kasus yang gagal langsung terlihat (mis. `emailValid[budi@] → false`).
  */
 @RunWith(Parameterized::class)
-class ValidasiEmailParameterizedTest(
-    private val email: String,
-    private val harapan: Boolean,
-) {
+class ValidasiEmailParameterizedTest(private val email: String, private val harapan: Boolean) {
 
     companion object {
         @JvmStatic

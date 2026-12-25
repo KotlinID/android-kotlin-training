@@ -31,9 +31,7 @@ import kotlinx.coroutines.launch
  * Time: 07.10
  */
 @HiltViewModel
-class GrupViewModel @Inject constructor(
-    private val repo: GrupRepository,
-) : ViewModel() {
+class GrupViewModel @Inject constructor(private val repo: GrupRepository) : ViewModel() {
 
     val grup: StateFlow<List<Grup>?> = repo.ringkasan()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -49,6 +47,7 @@ class GrupViewModel @Inject constructor(
                     _errorTambah.value = null
                     berhasil()
                 }
+
                 is AppResult.Err -> _errorTambah.value = hasil.fields[GrupRepositoryImpl.FIELD_NAMA]
             }
         }
@@ -66,10 +65,7 @@ class GrupViewModel @Inject constructor(
 data class DetailGrupUiState(val memuat: Boolean = true, val grup: Grup? = null, val anggota: List<Kontak> = emptyList())
 
 @HiltViewModel
-class DetailGrupViewModel @Inject constructor(
-    handle: SavedStateHandle,
-    repo: GrupRepository,
-) : ViewModel() {
+class DetailGrupViewModel @Inject constructor(handle: SavedStateHandle, repo: GrupRepository) : ViewModel() {
     private val id = handle.toRoute<DetailGrup>().grupId
 
     val uiState: StateFlow<DetailGrupUiState> = repo.anggota(id)

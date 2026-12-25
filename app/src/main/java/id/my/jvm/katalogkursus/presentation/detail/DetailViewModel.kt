@@ -9,12 +9,12 @@ import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.repository.KursusRepository
 import id.my.jvm.katalogkursus.presentation.navigation.Detail
 import id.my.jvm.katalogkursus.util.KatalogLog
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.
@@ -35,10 +35,7 @@ sealed interface DetailUiState {
 }
 
 @HiltViewModel
-class DetailViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
-    private val repository: KursusRepository,
-) : ViewModel() {
+class DetailViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val repository: KursusRepository) : ViewModel() {
 
     // Argumen navigasi dibaca dari SavedStateHandle: yang dikirim hanya id, data diambil dari repository.
     private val kursusId = savedStateHandle.toRoute<Detail>().kursusId

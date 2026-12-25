@@ -55,7 +55,9 @@ class ArtikelMediator(
     override suspend fun load(loadType: LoadType, state: PagingState<Int, ArtikelEntity>): MediatorResult {
         val page = when (loadType) {
             LoadType.REFRESH -> ArtikelPagingSource.HALAMAN_PERTAMA
+
             LoadType.PREPEND -> return MediatorResult.Success(endOfPaginationReached = true)
+
             LoadType.APPEND -> db.remoteKeyDao().get(LABEL)?.nextPage
                 ?: return MediatorResult.Success(endOfPaginationReached = true)
         }

@@ -111,9 +111,8 @@ fun KartuIzinNotifikasi(modifier: Modifier = Modifier) {
     }
 }
 
-fun Context.izinNotifikasiDiberikan(): Boolean =
-    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-        ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+fun Context.izinNotifikasiDiberikan(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+    ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
 /** Slide 33: setelah ditolak permanen, satu-satunya jalan adalah halaman info aplikasi. */
 fun Context.bukaPengaturanAplikasi() {

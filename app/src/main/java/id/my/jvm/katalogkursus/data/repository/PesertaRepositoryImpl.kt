@@ -22,9 +22,7 @@ import kotlinx.coroutines.flow.Flow
  * Time: 10.53
  */
 
-class PesertaRepositoryImpl @Inject constructor(
-    private val api: KursusApi,
-) : PesertaRepository {
+class PesertaRepositoryImpl @Inject constructor(private val api: KursusApi) : PesertaRepository {
 
     override fun daftar(kursusId: Int, onTotal: (Int) -> Unit): Flow<PagingData<Peserta>> = Pager(
         config = PagingConfig(

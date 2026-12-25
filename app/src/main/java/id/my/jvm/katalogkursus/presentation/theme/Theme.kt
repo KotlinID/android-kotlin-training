@@ -94,17 +94,15 @@ private val DarkColors = darkColorScheme(
  * semua warna & tipografi composable diambil dari [MaterialTheme], bukan hardcode.
  */
 @Composable
-fun KatalogKursusTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit,
-) {
+fun KatalogKursusTheme(darkTheme: Boolean = isSystemInDarkTheme(), dynamicColor: Boolean = false, content: @Composable () -> Unit) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
+
         darkTheme -> DarkColors
+
         else -> LightColors
     }
     MaterialTheme(colorScheme = colorScheme, typography = AppTypography, content = content)

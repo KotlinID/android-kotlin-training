@@ -18,9 +18,7 @@ import okhttp3.Response
  */
 
 /** Menyisipkan `Authorization: Bearer <token>` ke setiap request terproteksi (slide 49). */
-class AuthInterceptor @Inject constructor(
-    private val tokenStore: TokenStore,
-) : Interceptor {
+class AuthInterceptor @Inject constructor(private val tokenStore: TokenStore) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         if (request.tanpaToken()) return chain.proceed(request)
@@ -36,7 +34,6 @@ class AuthInterceptor @Inject constructor(
         private val PUBLIK = listOf("/auth/login", "/auth/refresh")
 
         /** Endpoint login & refresh tidak butuh token; header yang sudah ada tidak ditimpa. */
-        fun Request.tanpaToken(): Boolean =
-            header("Authorization") != null || PUBLIK.any { url.encodedPath.endsWith(it) }
+        fun Request.tanpaToken(): Boolean = header("Authorization") != null || PUBLIK.any { url.encodedPath.endsWith(it) }
     }
 }

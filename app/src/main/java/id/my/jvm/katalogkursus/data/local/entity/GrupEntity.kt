@@ -19,10 +19,7 @@ import androidx.room.Relation
  */
 /** Tabel `grup` (versi 3, slide 51). Nama grup unik. */
 @Entity(tableName = "grup", indices = [Index("nama", unique = true)])
-data class GrupEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val nama: String,
-)
+data class GrupEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val nama: String)
 
 /** One-to-many (slide 51): Room menjalankan dua query lalu menggabungkannya → DAO wajib @Transaction. */
 data class GrupDenganKontak(

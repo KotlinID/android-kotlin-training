@@ -33,11 +33,8 @@ sealed interface DetailKontakUiState {
 }
 
 @HiltViewModel
-class DetailKontakViewModel @Inject constructor(
-    handle: SavedStateHandle,
-    private val repo: KontakRepository,
-    grupRepo: GrupRepository,
-) : ViewModel() {
+class DetailKontakViewModel @Inject constructor(handle: SavedStateHandle, private val repo: KontakRepository, grupRepo: GrupRepository) :
+    ViewModel() {
 
     private val id = handle.toRoute<DetailKontak>().kontakId
 

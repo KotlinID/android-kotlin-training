@@ -71,11 +71,7 @@ import kotlinx.coroutines.flow.flowOf
  */
 
 @Composable
-fun ArtikelRoute(
-    onBukaArtikel: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: ArtikelViewModel = hiltViewModel(),
-) {
+fun ArtikelRoute(onBukaArtikel: (Int) -> Unit, modifier: Modifier = Modifier, viewModel: ArtikelViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val online by viewModel.online.collectAsStateWithLifecycle()
     val items = viewModel.artikel.collectAsLazyPagingItems()
@@ -168,7 +164,9 @@ fun ArtikelScreen(
                             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.cd_hapus_cari))
                         }
                     }
-                } else null,
+                } else {
+                    null
+                },
                 singleLine = true,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -178,14 +176,20 @@ fun ArtikelScreen(
             when {
                 // Pemuatan pertama / query baru: skeleton, bukan spinner.
                 refresh is LoadState.Loading && !tampilkanDataLama -> SkeletonDaftar()
+
                 refresh is LoadState.Error && !tampilkanDataLama -> ErrorPenuh(
                     pesan = stringResource(refresh.error.keAppError().pesanRes()),
                     onCobaLagi = cobaLagi,
                 )
+
                 refresh is LoadState.NotLoading && items.itemCount == 0 -> PesanKosong(
-                    if (query.isBlank()) stringResource(R.string.artikel_kosong)
-                    else stringResource(R.string.artikel_tidak_ditemukan, query.trim()),
+                    if (query.isBlank()) {
+                        stringResource(R.string.artikel_kosong)
+                    } else {
+                        stringResource(R.string.artikel_tidak_ditemukan, query.trim())
+                    },
                 )
+
                 else -> DaftarArtikel(
                     items = items,
                     listState = listState,
@@ -199,12 +203,7 @@ fun ArtikelScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DaftarArtikel(
-    items: LazyPagingItems<Artikel>,
-    listState: LazyListState,
-    onRefresh: () -> Unit,
-    onBukaArtikel: (Int) -> Unit,
-) {
+private fun DaftarArtikel(items: LazyPagingItems<Artikel>, listState: LazyListState, onRefresh: () -> Unit, onBukaArtikel: (Int) -> Unit) {
     PullToRefreshBox(
         // Saat refresh, data lama tetap tampil — tidak kembali ke layar loading penuh.
         isRefreshing = items.loadState.refresh is LoadState.Loading,
@@ -227,6 +226,7 @@ private fun DaftarArtikel(
                         CircularProgressIndicator()
                     }
                 }
+
                 is LoadState.Error -> item(key = "append-error") {
                     Column(
                         Modifier.fillMaxWidth().padding(8.dp),
@@ -241,6 +241,7 @@ private fun DaftarArtikel(
                         TextButton(onClick = items::retry) { Text(stringResource(R.string.tombol_coba_lagi)) }
                     }
                 }
+
                 is LoadState.NotLoading -> Unit
             }
         }

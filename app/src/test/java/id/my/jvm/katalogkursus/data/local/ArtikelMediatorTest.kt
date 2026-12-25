@@ -61,7 +61,9 @@ class ArtikelMediatorTest {
     private fun mediator() = ArtikelMediator(server.retrofit().create(), db) { jam }
 
     private fun halaman(page: Int, total: Int, vararg id: Int) = json(
-        """{"data":[${id.joinToString(",") { """{"id":$it,"judul":"Artikel $it","tags":["kotlin","room"],"published_at":"2026-12-14T09:30:00Z"}""" }}],
+        """{"data":[${id.joinToString(",") {
+            """{"id":$it,"judul":"Artikel $it","tags":["kotlin","room"],"published_at":"2026-12-14T09:30:00Z"}"""
+        }}],
            "meta":{"page":$page,"total_pages":$total}}""",
     )
 
@@ -84,7 +86,13 @@ class ArtikelMediatorTest {
         assertEquals(10, a.urutan) // halaman 2, indeks 0 → (2-1)*10 + 0
         assertEquals(listOf("kotlin", "room"), a.tags) // TypeConverter List<String>
         assertEquals(Instant.parse("2026-12-14T09:30:00Z"), a.terbit) // TypeConverter Instant
-        assertEquals("/artikel?page=2&size=10", server.run { takeRequest(); takeRequest().path })
+        assertEquals(
+            "/artikel?page=2&size=10",
+            server.run {
+                takeRequest()
+                takeRequest().path
+            },
+        )
     }
 
     @Test

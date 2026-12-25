@@ -1,7 +1,5 @@
 package id.my.jvm.katalogkursus.presentation.beranda
 
-import id.my.jvm.katalogkursus.presentation.components.TestTag
-import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,6 +53,7 @@ import id.my.jvm.katalogkursus.domain.model.Kursus
 import id.my.jvm.katalogkursus.domain.model.Urutan
 import id.my.jvm.katalogkursus.presentation.components.EnvironmentBadge
 import id.my.jvm.katalogkursus.presentation.components.KartuKursus
+import id.my.jvm.katalogkursus.presentation.components.TestTag
 import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import kotlinx.coroutines.delay
@@ -186,6 +186,7 @@ private fun InfoSinkron(terakhir: Long?, modifier: Modifier = Modifier) {
     }
     val teks = when {
         terakhir == null -> stringResource(R.string.sinkron_belum)
+
         else -> {
             val menit = ((sekarang - terakhir).coerceAtLeast(0) / 60_000).toInt()
             when {
@@ -216,12 +217,7 @@ fun KolomCari(query: String, onQueryChange: (String) -> Unit, modifier: Modifier
 }
 
 @Composable
-fun FilterKategori(
-    kategori: List<String>,
-    terpilih: String,
-    onPilih: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun FilterKategori(kategori: List<String>, terpilih: String, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
     LazyRow(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
@@ -238,12 +234,7 @@ fun FilterKategori(
 }
 
 @Composable
-fun DaftarKursus(
-    daftar: List<Kursus>,
-    onKlikKursus: (Kursus) -> Unit,
-    modifier: Modifier = Modifier,
-    terpilihId: Int? = null,
-) {
+fun DaftarKursus(daftar: List<Kursus>, onKlikKursus: (Kursus) -> Unit, modifier: Modifier = Modifier, terpilihId: Int? = null) {
     if (daftar.isEmpty()) {
         Column(
             modifier

@@ -74,11 +74,7 @@ import kotlinx.coroutines.flow.flowOf
  */
 
 @Composable
-fun PesertaRoute(
-    onKembali: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: PesertaViewModel = hiltViewModel(),
-) {
+fun PesertaRoute(onKembali: () -> Unit, modifier: Modifier = Modifier, viewModel: PesertaViewModel = hiltViewModel()) {
     val judul by viewModel.judulKursus.collectAsStateWithLifecycle()
     val total by viewModel.total.collectAsStateWithLifecycle()
     val online by viewModel.online.collectAsStateWithLifecycle()
@@ -180,12 +176,15 @@ fun PesertaScreen(
                     Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) { repeat(5) { KartuSkeleton() } }
+
                 refresh is LoadState.Error && !tampilkanDataLama -> ErrorPenuh(
                     pesan = stringResource(refresh.error.keAppError().pesanRes()),
                     onCobaLagi = cobaLagi,
                 )
+
                 refresh is LoadState.NotLoading && items.itemCount == 0 ->
                     PesanKosong(stringResource(R.string.peserta_kosong))
+
                 else -> ListPeserta(items = items, total = total, onRefresh = muatUlang)
             }
         }
@@ -194,11 +193,7 @@ fun PesertaScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ListPeserta(
-    items: LazyPagingItems<Peserta>,
-    total: Int?,
-    onRefresh: () -> Unit,
-) {
+private fun ListPeserta(items: LazyPagingItems<Peserta>, total: Int?, onRefresh: () -> Unit) {
     PullToRefreshBox(
         isRefreshing = items.loadState.refresh is LoadState.Loading,
         onRefresh = onRefresh,
@@ -228,6 +223,7 @@ private fun ListPeserta(
                         CircularProgressIndicator()
                     }
                 }
+
                 is LoadState.Error -> item(key = "append-error") {
                     Column(
                         Modifier.fillMaxWidth().padding(8.dp),
@@ -242,6 +238,7 @@ private fun ListPeserta(
                         TextButton(onClick = items::retry) { Text(stringResource(R.string.tombol_coba_lagi)) }
                     }
                 }
+
                 is LoadState.NotLoading -> Unit
             }
         }

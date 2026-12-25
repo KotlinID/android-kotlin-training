@@ -19,9 +19,7 @@ import javax.inject.Inject
  */
 
 /** Satu aksi bisnis: mendaftarkan peserta ke kursus setelah datanya divalidasi. */
-class DaftarKursusUseCase @Inject constructor(
-    private val repository: KursusRepository,
-) {
+class DaftarKursusUseCase @Inject constructor(private val repository: KursusRepository) {
     suspend operator fun invoke(pendaftaran: Pendaftaran): AppResult<Unit> {
         val bersih = pendaftaran.copy(nama = pendaftaran.nama.trim(), email = pendaftaran.email.trim())
         if (!ValidasiPendaftaran.valid(bersih)) return AppResult.Err(AppError.DATA_TIDAK_VALID)

@@ -30,7 +30,4 @@ data class ArtikelDto(
 )
 
 @Serializable
-data class PenulisDto(
-    val nama: String,
-    @SerialName("avatar_url") val avatarUrl: String? = null,
-)
+data class PenulisDto(val nama: String, @SerialName("avatar_url") val avatarUrl: String? = null)

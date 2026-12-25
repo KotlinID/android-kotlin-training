@@ -32,6 +32,5 @@ object BaseUrlModule {
     @Provides
     @Singleton
     @BaseUrl
-    fun baseUrl(server: MockApiServer): HttpUrl =
-        if (BuildConfig.MOCK_API) server.mulai() else BuildConfig.BASE_URL.toHttpUrl()
+    fun baseUrl(server: MockApiServer): HttpUrl = if (BuildConfig.MOCK_API) server.mulai() else BuildConfig.BASE_URL.toHttpUrl()
 }

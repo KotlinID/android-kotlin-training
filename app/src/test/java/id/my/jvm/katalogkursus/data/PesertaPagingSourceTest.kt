@@ -85,7 +85,13 @@ class PesertaPagingSourceTest {
         pager.refresh()
         val akhir = pager.append() as LoadResult.Page
 
-        assertEquals("/kursus/2/pendaftaran?page=2&size=10", server.run { takeRequest(); takeRequest().path })
+        assertEquals(
+            "/kursus/2/pendaftaran?page=2&size=10",
+            server.run {
+                takeRequest()
+                takeRequest().path
+            },
+        )
         assertEquals((11L..13L).toList(), akhir.data.map { it.id })
         assertEquals(1, akhir.prevKey)
         assertNull(akhir.nextKey)

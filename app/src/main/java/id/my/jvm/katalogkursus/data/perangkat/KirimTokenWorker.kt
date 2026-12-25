@@ -59,6 +59,7 @@ class KirimTokenWorker @AssistedInject constructor(
         KatalogLog.mulai(TAG, "Kirim token push, percobaan ke-${runAttemptCount + 1}")
         return when (val hasil = perangkat.daftar(token)) {
             is AppResult.Ok -> Result.success()
+
             is AppResult.Err -> if (hasil.error in BISA_DICOBA_ULANG && runAttemptCount < MAKS_COBA) {
                 Result.retry()
             } else {

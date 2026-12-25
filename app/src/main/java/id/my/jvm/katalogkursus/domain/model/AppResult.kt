@@ -31,16 +31,21 @@ inline fun <T, R> AppResult<T>.map(transform: (T) -> R): AppResult<R> = when (th
 enum class AppError {
     JARINGAN,
     TIMEOUT,
+
     /** HTTP 401: belum login / sesi berakhir. */
     TIDAK_BERWENANG,
+
     /** HTTP 403. */
     AKSES_DITOLAK,
     TIDAK_DITEMUKAN,
     SUDAH_TERDAFTAR,
+
     /** HTTP 400/422 atau validasi klien. */
     DATA_TIDAK_VALID,
+
     /** HTTP 5xx. */
     SERVER,
+
     /** Format JSON tidak sesuai DTO. */
     PARSING,
     LAIN,

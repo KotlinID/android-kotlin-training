@@ -345,7 +345,13 @@ private fun DaftarKontakPreview() {
                     Kontak(2, "Hendi", "081111111"),
                 ),
             ),
-            onQuery = {}, onHanyaFavorit = {}, onUrutan = {}, onFavorit = {}, onHapus = {}, onBuka = {}, onTambah = {},
+            onQuery = {},
+            onHanyaFavorit = {},
+            onUrutan = {},
+            onFavorit = {},
+            onHapus = {},
+            onBuka = {},
+            onTambah = {},
         )
     }
 }

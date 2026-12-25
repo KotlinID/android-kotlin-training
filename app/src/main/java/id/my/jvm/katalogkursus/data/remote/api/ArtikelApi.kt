@@ -20,11 +20,7 @@ import retrofit2.http.Query
 interface ArtikelApi {
     /** GET /artikel?page=2&size=20&q=kotlin — @Query bernilai null tidak dikirim. */
     @GET("artikel")
-    suspend fun daftar(
-        @Query("page") page: Int,
-        @Query("size") size: Int,
-        @Query("q") q: String? = null,
-    ): ApiResponse<List<ArtikelDto>>
+    suspend fun daftar(@Query("page") page: Int, @Query("size") size: Int, @Query("q") q: String? = null): ApiResponse<List<ArtikelDto>>
 
     @GET("artikel/{id}")
     suspend fun detail(@Path("id") id: Int): ApiResponse<ArtikelDto>

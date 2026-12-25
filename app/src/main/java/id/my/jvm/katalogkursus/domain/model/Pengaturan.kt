@@ -17,7 +17,4 @@ enum class Tema { SISTEM, TERANG, GELAP }
 enum class UrutanKontak { NAMA, TERBARU }
 
 /** Preferensi pengguna yang disimpan di DataStore — data kecil key-value, bukan tabel (slide 5). */
-data class Pengaturan(
-    val tema: Tema = Tema.SISTEM,
-    val urutanKontak: UrutanKontak = UrutanKontak.NAMA,
-)
+data class Pengaturan(val tema: Tema = Tema.SISTEM, val urutanKontak: UrutanKontak = UrutanKontak.NAMA)

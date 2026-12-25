@@ -15,6 +15,7 @@ import id.my.jvm.katalogkursus.domain.validation.ValidasiPendaftaran
 import id.my.jvm.katalogkursus.presentation.components.pesanRes
 import id.my.jvm.katalogkursus.presentation.navigation.FormPendaftaran
 import id.my.jvm.katalogkursus.util.KatalogLog
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * Created by IntelliJ IDEA.
@@ -100,6 +100,7 @@ class FormViewModel @Inject constructor(
                     // Sesi 5: hanya id & level, tanpa nama/email (slide 53).
                     analytics.event(Event.DAFTAR_KURSUS, mapOf("kursus_id" to kursusId, "level" to pendaftaran.level))
                 }
+
                 is AppResult.Err -> KatalogLog.gagal(FITUR, "Pendaftaran kursus id=$kursusId ditolak: ${hasil.error}")
             }
             status.update {

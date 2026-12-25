@@ -68,9 +68,7 @@ import okio.ByteString.Companion.encodeUtf8
  * - Cari "error500" → HTTP 500; cari "timeout" → respons lebih lama dari readTimeout OkHttp.
  */
 @Singleton
-class MockApiServer @Inject constructor(
-    @ApplicationContext context: Context,
-) : Dispatcher() {
+class MockApiServer @Inject constructor(@ApplicationContext context: Context) : Dispatcher() {
 
     private val cm = context.getSystemService<ConnectivityManager>()
 
@@ -113,21 +111,26 @@ class MockApiServer @Inject constructor(
         val method = request.method.orEmpty()
         return when {
             method == "POST" && path == "/auth/login" -> login(request.body.readUtf8())
+
             method == "POST" && path == "/auth/refresh" -> refresh(request.body.readUtf8())
+
             method == "POST" && path == "/auth/logout" -> terproteksi(request) { token ->
                 accessTokens.remove(token)
                 MockResponse().setResponseCode(204)
             }
+
             method == "GET" && path == "/profil" -> terproteksi(request) { token ->
                 val akun = accessTokens[token]?.let { MockData.akunById(it.akunId) }
                     ?: return@terproteksi error(401, "TOKEN_TIDAK_VALID", "Token tidak ada atau kedaluwarsa")
                 val avatar = fotoProfil[akun.id]?.let { "profil/foto?v=${it.versi}" }
                 ok(ProfilDto(id = akun.id, nama = akun.nama, email = akun.email, avatarUrl = avatar))
             }
+
             // Sesi 5: foto profil (multipart, maks. 2 MB, JPEG/PNG/WebP), sama dengan backend Ktor
             method == "POST" && path == "/profil/foto" -> terproteksi(request) { token ->
                 unggahFoto(accessTokens.getValue(token).akunId, request)
             }
+
             method == "GET" && path == "/profil/foto" -> terproteksi(request) { token ->
                 fotoProfil[accessTokens.getValue(token).akunId]?.let {
                     MockResponse()
@@ -136,25 +139,33 @@ class MockApiServer @Inject constructor(
                         .setBody(Buffer().write(it.konten))
                 } ?: error(404, "TIDAK_DITEMUKAN", "Foto profil belum ada")
             }
+
             // Sesi 5: token push perangkat (sama dengan backend Ktor: 204, 422 bila tidak valid)
             method == "POST" && path == "/perangkat" -> terproteksi(request) { token ->
                 daftarPerangkat(accessTokens.getValue(token).akunId, request.body.readUtf8())
             }
+
             method == "DELETE" && path == "/perangkat" -> terproteksi(request) { token ->
                 hapusPerangkat(accessTokens.getValue(token).akunId, request.body.readUtf8())
             }
+
             method == "GET" && path == "/artikel" -> terproteksi(request) { daftarArtikel(url) }
+
             method == "GET" && path.startsWith("/artikel/") -> terproteksi(request) {
                 val id = path.substringAfterLast('/').toIntOrNull()
                 MockData.artikel.firstOrNull { it.id == id }?.let { ok(ApiResponse(data = it)) }
                     ?: error(404, "TIDAK_DITEMUKAN", "Artikel tidak ditemukan")
             }
+
             method == "GET" && path == "/kursus" -> ok(ApiResponse(data = MockData.kursus))
+
             method == "POST" && path.matches(Regex("/kursus/\\d+/pendaftaran")) ->
                 daftarKursus(path.split('/')[2].toInt(), request.body.readUtf8())
+
             method == "GET" && path.matches(Regex("/kursus/\\d+/pendaftaran")) -> terproteksi(request) {
                 daftarPeserta(path.split('/')[2].toInt(), url)
             }
+
             else -> error(404, "TIDAK_DITEMUKAN", "Endpoint $method $path tidak ada")
         }.setHeadersDelay(LATENSI_MS, TimeUnit.MILLISECONDS)
     }
@@ -207,8 +218,10 @@ class MockApiServer @Inject constructor(
             ?: return error(400, "BAD_REQUEST", "Body tidak valid")
         return when {
             MockData.kursus.none { it.id == kursusId } -> error(404, "TIDAK_DITEMUKAN", "Kursus tidak ditemukan")
+
             !pendaftaran.add("$kursusId|${req.email.lowercase()}") ->
                 error(409, "SUDAH_TERDAFTAR", "Email sudah terdaftar di kursus ini")
+
             else -> {
                 val dto = PesertaDto(
                     id = idPeserta.incrementAndGet(),
@@ -262,8 +275,14 @@ class MockApiServer @Inject constructor(
     /** Tipe dari magic bytes, bukan dari nama file / header yang bisa dipalsukan. */
     private fun tipeGambar(b: ByteArray): String? = when {
         b.size >= 3 && b[0] == 0xFF.toByte() && b[1] == 0xD8.toByte() && b[2] == 0xFF.toByte() -> "image/jpeg"
-        b.size >= 8 && b.copyOfRange(0, 8).contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) -> "image/png"
+
+        b.size >= 8 && b.copyOfRange(
+            0,
+            8,
+        ).contentEquals(byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)) -> "image/png"
+
         b.size >= 12 && String(b, 0, 4, Charsets.US_ASCII) == "RIFF" && String(b, 8, 4, Charsets.US_ASCII) == "WEBP" -> "image/webp"
+
         else -> null
     }
 

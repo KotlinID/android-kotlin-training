@@ -24,10 +24,8 @@ import okio.buffer
  * HttpLoggingInterceptor (level BODY di debug) menulis body ke [Buffer] lebih dulu untuk dicatat;
  * penulisan ke Buffer itu tidak dihitung agar progres tidak melompat ke 100% lalu mulai lagi.
  */
-class ProgressRequestBody(
-    private val delegate: RequestBody,
-    private val onProgress: (terkirim: Long, total: Long) -> Unit,
-) : RequestBody() {
+class ProgressRequestBody(private val delegate: RequestBody, private val onProgress: (terkirim: Long, total: Long) -> Unit) :
+    RequestBody() {
 
     override fun contentType(): MediaType? = delegate.contentType()
 

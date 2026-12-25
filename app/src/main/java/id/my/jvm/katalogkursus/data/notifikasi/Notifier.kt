@@ -34,16 +34,18 @@ import javax.inject.Singleton
  * Dipakai PushService (FCM), tombol uji di Pengaturan, dan nanti UploadWorker.
  */
 @Singleton
-class Notifier @Inject constructor(
-    @ApplicationContext private val context: Context,
-) {
+class Notifier @Inject constructor(@ApplicationContext private val context: Context) {
     private val manager = NotificationManagerCompat.from(context)
 
     /** Aman dipanggil berkali-kali: channel yang sudah ada tidak berubah (pengaturan pengguna dipertahankan). */
     fun buatChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val channel = listOf(
-            NotificationChannel(KanalNotifikasi.PENGINGAT.id, context.getString(R.string.kanal_pengingat), NotificationManager.IMPORTANCE_HIGH)
+            NotificationChannel(
+                KanalNotifikasi.PENGINGAT.id,
+                context.getString(R.string.kanal_pengingat),
+                NotificationManager.IMPORTANCE_HIGH,
+            )
                 .apply { description = context.getString(R.string.kanal_pengingat_info) },
             NotificationChannel(KanalNotifikasi.UPLOAD.id, context.getString(R.string.kanal_upload), NotificationManager.IMPORTANCE_LOW)
                 .apply { description = context.getString(R.string.kanal_upload_info) },
@@ -54,10 +56,11 @@ class Notifier @Inject constructor(
     }
 
     /** false bila izin/notifikasi dimatikan pengguna: aplikasi tetap jalan, notifikasi saja yang tidak tampil. */
-    fun bolehTampil(): Boolean =
-        manager.areNotificationsEnabled() &&
-            (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+    fun bolehTampil(): Boolean = manager.areNotificationsEnabled() &&
+        (
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+            )
 
     fun tampilkan(pesan: PesanPush): Boolean {
         if (!bolehTampil()) {
@@ -69,7 +72,15 @@ class Notifier @Inject constructor(
             .setContentTitle(pesan.judul)
             .setContentText(pesan.isi)
             .setStyle(NotificationCompat.BigTextStyle().bigText(pesan.isi))
-            .setPriority(if (pesan.kanal == KanalNotifikasi.PENGINGAT) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(
+                if (pesan.kanal ==
+                    KanalNotifikasi.PENGINGAT
+                ) {
+                    NotificationCompat.PRIORITY_HIGH
+                } else {
+                    NotificationCompat.PRIORITY_DEFAULT
+                },
+            )
             .setContentIntent(intentBuka(pesan.kursusId))
             .setAutoCancel(true)
             .build()
@@ -93,7 +104,11 @@ class Notifier @Inject constructor(
         val n = NotificationCompat.Builder(context, KanalNotifikasi.UPLOAD.id)
             .setSmallIcon(R.drawable.ic_notifikasi)
             .setContentTitle(context.getString(R.string.notif_upload_judul))
-            .setContentText(persen?.let { context.getString(R.string.notif_upload_persen, it) } ?: context.getString(R.string.notif_upload_menunggu))
+            .setContentText(
+                persen?.let {
+                    context.getString(R.string.notif_upload_persen, it)
+                } ?: context.getString(R.string.notif_upload_menunggu),
+            )
             .setProgress(100, persen ?: 0, persen == null)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

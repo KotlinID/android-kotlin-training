@@ -7,12 +7,12 @@ import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
-import okhttp3.OkHttpClient
 import dagger.hilt.android.HiltAndroidApp
 import id.my.jvm.katalogkursus.data.notifikasi.Notifier
 import id.my.jvm.katalogkursus.domain.monitoring.FirebaseStatus
 import id.my.jvm.katalogkursus.util.KatalogLog
 import javax.inject.Inject
+import okhttp3.OkHttpClient
 
 /**
  * Created by IntelliJ IDEA.
@@ -25,7 +25,10 @@ import javax.inject.Inject
  * Time: 06.15
  */
 @HiltAndroidApp
-class App : Application(), Configuration.Provider, SingletonImageLoader.Factory {
+class App :
+    Application(),
+    Configuration.Provider,
+    SingletonImageLoader.Factory {
 
     @Inject
     lateinit var firebase: FirebaseStatus
@@ -41,10 +44,9 @@ class App : Application(), Configuration.Provider, SingletonImageLoader.Factory 
     lateinit var okHttp: dagger.Lazy<OkHttpClient>
 
     /** Sesi 5 (slide 68): Coil memakai OkHttp aplikasi, jadi berbagi token, cache HTTP, dan logging. */
-    override fun newImageLoader(context: PlatformContext): ImageLoader =
-        ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { okHttp.get() })) }
-            .build()
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { okHttp.get() })) }
+        .build()
 
     /**
      * Sesi 5: WorkManager dibuat on-demand dengan HiltWorkerFactory agar @HiltWorker bisa disuntik.

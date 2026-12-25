@@ -27,9 +27,7 @@ import kotlinx.coroutines.flow.map
  */
 /** Log hanya berisi id & jumlah — nama dan nomor kontak adalah data pribadi. */
 @Singleton
-class KontakRepositoryImpl @Inject constructor(
-    private val dao: KontakDao,
-) : KontakRepository {
+class KontakRepositoryImpl @Inject constructor(private val dao: KontakDao) : KontakRepository {
 
     override fun daftar(query: String, hanyaFavorit: Boolean, urutan: UrutanKontak): Flow<List<Kontak>> =
         dao.daftar(query.trim(), hanyaFavorit, urutan.kolom).map { list -> list.map { it.toDomain() } }
@@ -65,8 +63,7 @@ class KontakRepositoryImpl @Inject constructor(
         KatalogLog.info(FITUR, "Favorit id=$id = $favorit")
     }
 
-    private fun nomorGanda() =
-        AppResult.Err(AppError.DATA_TIDAK_VALID, fields = mapOf(FIELD_TELEPON to "Nomor sudah terdaftar"))
+    private fun nomorGanda() = AppResult.Err(AppError.DATA_TIDAK_VALID, fields = mapOf(FIELD_TELEPON to "Nomor sudah terdaftar"))
 
     companion object {
         const val FITUR = "Kontak"

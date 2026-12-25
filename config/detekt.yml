@@ -1,0 +1,25 @@
+# Sesi 6 (slide 65): aturan detekt proyek ini. Hanya yang berbeda dari default detekt
+# (buildUponDefaultConfig = true di app/build.gradle.kts). Isu lama dicatat di app/detekt-baseline.xml,
+# jadi CI hanya gagal untuk isu BARU.
+
+style:
+  MaxLineLength:
+    # Sama dengan max_line_length di .editorconfig (ktlint).
+    maxLineLength: 140
+  MagicNumber:
+    # Ukuran dp/warna di Compose & data contoh server tiruan bukan "angka ajaib".
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/dev/**']
+
+naming:
+  FunctionNaming:
+    # Konvensi Compose: fungsi @Composable memakai PascalCase.
+    ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**', '**/androidTest/**']
+
+complexity:
+  LongMethod:
+    # Layar Compose deklaratif wajar panjang; logika tetap diawasi di ViewModel/Repository.
+    ignoreAnnotated: ['Composable']

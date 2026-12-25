@@ -3,12 +3,12 @@ package id.my.jvm.katalogkursus.presentation.login
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -68,8 +68,7 @@ class LoginScreenTest {
         }
     }
 
-    private fun teksTampil(teks: String) =
-        SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(teks))
+    private fun teksTampil(teks: String) = SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(teks))
 
     @Test
     fun tombolMasukNonaktifSampaiEmailDanPasswordDiisi() {

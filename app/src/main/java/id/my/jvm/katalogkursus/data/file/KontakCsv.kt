@@ -50,11 +50,14 @@ object KontakCsv {
                     sb.append('"')
                     i++
                 }
+
                 c == '"' -> dalamKutip = !dalamKutip
+
                 c == ',' && !dalamKutip -> {
                     hasil += sb.toString()
                     sb.clear()
                 }
+
                 else -> sb.append(c)
             }
             i++
@@ -87,7 +90,10 @@ object KontakCsv {
                     telepon = telepon,
                     email = email.ifBlank { null },
                     alamat = kolom.getOrNull(3)?.ifBlank { null },
-                    favorit = kolom.getOrNull(4).let { it == "1" || it.equals("true", ignoreCase = true) || it.equals("ya", ignoreCase = true) },
+                    favorit = kolom.getOrNull(4).let {
+                        it == "1" || it.equals("true", ignoreCase = true) ||
+                            it.equals("ya", ignoreCase = true)
+                    },
                     grup = kolom.getOrNull(5)?.ifBlank { null },
                 )
             }

@@ -40,8 +40,12 @@ suspend fun <T> safeCall(tag: String, block: suspend () -> T): AppResult<T> = tr
 /** Pemetaan exception → [AppError]. Urutan penting: SocketTimeoutException adalah turunan IOException. */
 fun Throwable.toAppError(): AppError = when (this) {
     is AppException -> error
+
     is SocketTimeoutException -> AppError.TIMEOUT
-    is IOException -> AppError.JARINGAN // UnknownHost, ConnectException, koneksi terputus
+
+    is IOException -> AppError.JARINGAN
+
+    // UnknownHost, ConnectException, koneksi terputus
     is HttpException -> when (code()) {
         400, 422 -> AppError.DATA_TIDAK_VALID
         401 -> AppError.TIDAK_BERWENANG
@@ -51,12 +55,13 @@ fun Throwable.toAppError(): AppError = when (this) {
         in 500..599 -> AppError.SERVER
         else -> AppError.LAIN
     }
+
     is SerializationException -> AppError.PARSING
+
     else -> AppError.LAIN
 }
 
 /** Membaca body error dari server; null bila kosong atau formatnya tidak sesuai. */
-fun HttpException.keErrorDto(): ErrorDto? =
-    response()?.errorBody()?.string()?.takeIf { it.isNotBlank() }?.let {
-        runCatching { NetworkJson.decodeFromString<ErrorDto>(it) }.getOrNull()
-    }
+fun HttpException.keErrorDto(): ErrorDto? = response()?.errorBody()?.string()?.takeIf { it.isNotBlank() }?.let {
+    runCatching { NetworkJson.decodeFromString<ErrorDto>(it) }.getOrNull()
+}

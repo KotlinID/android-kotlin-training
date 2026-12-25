@@ -12,4 +12,6 @@ plugins {
     alias(libs.plugins.firebase.appdistribution) apply false
     // Sesi 6
     alias(libs.plugins.kover) apply false
+    alias(libs.plugins.ktlint) apply false
+    alias(libs.plugins.detekt) apply false
 }

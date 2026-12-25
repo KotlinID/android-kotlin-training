@@ -32,9 +32,4 @@ data class TokenResponse(
 )
 
 @Serializable
-data class ProfilDto(
-    val id: Int,
-    val nama: String,
-    val email: String,
-    @SerialName("avatar_url") val avatarUrl: String? = null,
-)
+data class ProfilDto(val id: Int, val nama: String, val email: String, @SerialName("avatar_url") val avatarUrl: String? = null)

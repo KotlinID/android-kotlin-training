@@ -24,8 +24,4 @@ data class Kontak(
 )
 
 /** Grup kontak beserta jumlah anggotanya (dari view RingkasanGrup). */
-data class Grup(
-    val id: Long,
-    val nama: String,
-    val jumlah: Int = 0,
-)
+data class Grup(val id: Long, val nama: String, val jumlah: Int = 0)

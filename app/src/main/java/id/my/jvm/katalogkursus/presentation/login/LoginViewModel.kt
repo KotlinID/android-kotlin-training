@@ -45,10 +45,7 @@ data class LoginUiState(
 }
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val handle: SavedStateHandle,
-    private val auth: AuthRepository,
-) : ViewModel() {
+class LoginViewModel @Inject constructor(private val handle: SavedStateHandle, private val auth: AuthRepository) : ViewModel() {
 
     // Email bertahan saat rotasi/process death; password sengaja tidak disimpan.
     private val _uiState = MutableStateFlow(LoginUiState(email = handle[KEY_EMAIL] ?: ""))
@@ -86,6 +83,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             when (val hasil = auth.login(s.email, s.password)) {
                 is AppResult.Ok -> _uiState.update { it.copy(memuat = false, password = "", berhasil = true) }
+
                 is AppResult.Err -> _uiState.update {
                     it.copy(
                         memuat = false,

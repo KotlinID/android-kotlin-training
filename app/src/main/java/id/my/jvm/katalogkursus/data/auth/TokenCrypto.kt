@@ -41,8 +41,7 @@ class KeystoreTokenCrypto @Inject constructor() : TokenCrypto {
 
     private val keyStore = KeyStore.getInstance(KEYSTORE).apply { load(null) }
 
-    private fun kunci(): SecretKey =
-        (keyStore.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.secretKey ?: buatKunci()
+    private fun kunci(): SecretKey = (keyStore.getEntry(ALIAS, null) as? KeyStore.SecretKeyEntry)?.secretKey ?: buatKunci()
 
     private fun buatKunci(): SecretKey = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE).run {
         init(

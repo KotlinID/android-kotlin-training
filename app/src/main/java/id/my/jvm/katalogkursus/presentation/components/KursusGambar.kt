@@ -28,11 +28,7 @@ import id.my.jvm.katalogkursus.R
 
 /** Gambar kursus dari drawable (vector) di atas latar warna tema. */
 @Composable
-fun KursusGambar(
-    @DrawableRes gambar: Int,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-) {
+fun KursusGambar(@DrawableRes gambar: Int, contentDescription: String?, modifier: Modifier = Modifier) {
     Box(
         modifier
             .clip(MaterialTheme.shapes.medium)

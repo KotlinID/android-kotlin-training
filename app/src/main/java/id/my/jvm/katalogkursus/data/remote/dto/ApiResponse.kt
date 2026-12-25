@@ -16,17 +16,8 @@ import kotlinx.serialization.Serializable
 
 /** Envelope respons (slide 29): `{"success":true,"data":...,"meta":{...}}`. Dibuka di data layer. */
 @Serializable
-data class ApiResponse<T>(
-    val success: Boolean = true,
-    val data: T? = null,
-    val meta: Meta? = null,
-    val message: String? = null,
-)
+data class ApiResponse<T>(val success: Boolean = true, val data: T? = null, val meta: Meta? = null, val message: String? = null)
 
 /** Informasi pagination dari server. */
 @Serializable
-data class Meta(
-    val page: Int,
-    @SerialName("total_pages") val totalPages: Int,
-    val total: Int = 0,
-)
+data class Meta(val page: Int, @SerialName("total_pages") val totalPages: Int, val total: Int = 0)

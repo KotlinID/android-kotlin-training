@@ -1,7 +1,5 @@
 package id.my.jvm.katalogkursus.presentation.login
 
-import id.my.jvm.katalogkursus.presentation.components.TestTag
-import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -42,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.BuildConfig
 import id.my.jvm.katalogkursus.R
+import id.my.jvm.katalogkursus.presentation.components.TestTag
 import id.my.jvm.katalogkursus.presentation.components.UiText
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 
@@ -57,11 +57,7 @@ import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
  */
 
 @Composable
-fun LoginRoute(
-    onBerhasil: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = hiltViewModel(),
-) {
+fun LoginRoute(onBerhasil: () -> Unit, modifier: Modifier = Modifier, viewModel: LoginViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.berhasil) {

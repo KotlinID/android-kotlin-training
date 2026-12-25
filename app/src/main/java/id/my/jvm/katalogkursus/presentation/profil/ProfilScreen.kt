@@ -104,6 +104,7 @@ data class ProfilUiState(
 sealed interface StatusFoto {
     data object Diam : StatusFoto
     data object Menyiapkan : StatusFoto
+
     /** Antre: menunggu internet atau jeda sebelum mencoba lagi. */
     data object Menunggu : StatusFoto
     data class Mengunggah(val persen: Int) : StatusFoto
@@ -147,6 +148,7 @@ class ProfilViewModel @Inject constructor(
             statusFoto.value = StatusFoto.Menyiapkan
             when (val hasil = foto.siapkan(uri)) {
                 is AppResult.Ok -> foto.jadwalkanUnggah(hasil.data)
+
                 is AppResult.Err -> {
                     statusFoto.value = StatusFoto.Diam
                     _pesan.send(PesanFoto.TIDAK_TERBACA)
@@ -166,10 +168,12 @@ class ProfilViewModel @Inject constructor(
                         dipantau = true
                         statusFoto.value = StatusFoto.Menunggu
                     }
+
                     WorkInfo.State.RUNNING -> {
                         dipantau = true
                         statusFoto.value = StatusFoto.Mengunggah(info.progress.getInt(UploadFotoWorker.KEY_PERSEN, 0))
                     }
+
                     WorkInfo.State.SUCCEEDED -> {
                         if (statusFoto.value != StatusFoto.Menyiapkan) statusFoto.value = StatusFoto.Diam
                         if (dipantau) {
@@ -179,6 +183,7 @@ class ProfilViewModel @Inject constructor(
                             _pesan.send(PesanFoto.BERHASIL)
                         }
                     }
+
                     WorkInfo.State.FAILED -> {
                         if (statusFoto.value != StatusFoto.Menyiapkan) statusFoto.value = StatusFoto.Diam
                         if (dipantau) {
@@ -186,6 +191,7 @@ class ProfilViewModel @Inject constructor(
                             _pesan.send(PesanFoto.GAGAL)
                         }
                     }
+
                     WorkInfo.State.CANCELLED, null -> if (statusFoto.value != StatusFoto.Menyiapkan) statusFoto.value = StatusFoto.Diam
                 }
             }
@@ -261,8 +267,8 @@ fun ProfilScreen(
     state: ProfilUiState,
     onKlikKursus: (Int) -> Unit,
     onKeluar: () -> Unit,
-    onPengaturan: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onPengaturan: () -> Unit = {},
     onPilihGaleri: () -> Unit = {},
     onAmbilFoto: () -> Unit = {},
     snackbar: SnackbarHostState = remember { SnackbarHostState() },

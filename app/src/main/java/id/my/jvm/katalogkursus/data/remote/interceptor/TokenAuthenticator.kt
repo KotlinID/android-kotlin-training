@@ -74,8 +74,7 @@ class TokenAuthenticator @Inject constructor(
         }
     }
 
-    private fun Request.denganToken(token: String): Request =
-        newBuilder().header("Authorization", "Bearer $token").build()
+    private fun Request.denganToken(token: String): Request = newBuilder().header("Authorization", "Bearer $token").build()
 
     private fun Response.jumlahPercobaan(): Int {
         var n = 1

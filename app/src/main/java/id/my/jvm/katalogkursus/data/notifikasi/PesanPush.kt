@@ -19,7 +19,8 @@ import androidx.core.net.toUri
 enum class KanalNotifikasi(val id: String) {
     PENGINGAT("pengingat"),
     UPLOAD("upload"),
-    PROMO("promo");
+    PROMO("promo"),
+    ;
 
     companion object {
         fun dari(id: String?): KanalNotifikasi = entries.firstOrNull { it.id == id } ?: PROMO
@@ -32,12 +33,7 @@ enum class KanalNotifikasi(val id: String) {
  * Kontrak data payload dari backend/Firebase Console (slide 60):
  * `judul`, `isi`, `kursus_id` (opsional, untuk deep link), `channel` (pengingat | upload | promo).
  */
-data class PesanPush(
-    val judul: String,
-    val isi: String,
-    val kursusId: Int? = null,
-    val kanal: KanalNotifikasi = KanalNotifikasi.PROMO,
-) {
+data class PesanPush(val judul: String, val isi: String, val kursusId: Int? = null, val kanal: KanalNotifikasi = KanalNotifikasi.PROMO) {
     companion object {
         /** null bila judul kosong: pesan tanpa judul tidak ditampilkan. */
         fun dariData(data: Map<String, String>, judulCadangan: String? = null, isiCadangan: String? = null): PesanPush? {

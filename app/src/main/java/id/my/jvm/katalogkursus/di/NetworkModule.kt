@@ -59,10 +59,7 @@ object NetworkModule {
     @Provides
     @Singleton
     @TanpaAuth
-    fun okHttpTanpaAuth(
-        @ApplicationContext context: Context,
-        header: HeaderInterceptor,
-    ): OkHttpClient = OkHttpClient.Builder()
+    fun okHttpTanpaAuth(@ApplicationContext context: Context, header: HeaderInterceptor): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
         .cache(Cache(File(context.cacheDir, "http"), CACHE_HTTP))
@@ -76,33 +73,27 @@ object NetworkModule {
      */
     @Provides
     @Singleton
-    fun okHttp(
-        @TanpaAuth dasar: OkHttpClient,
-        auth: AuthInterceptor,
-        authenticator: TokenAuthenticator,
-    ): OkHttpClient = dasar.newBuilder()
+    fun okHttp(@TanpaAuth dasar: OkHttpClient, auth: AuthInterceptor, authenticator: TokenAuthenticator): OkHttpClient = dasar.newBuilder()
         .apply { interceptors().add(1, auth) }
         .authenticator(authenticator)
         .build()
 
     @Provides
     @Singleton
-    fun retrofit(@BaseUrl baseUrl: HttpUrl, client: OkHttpClient, json: Json): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(baseUrl) // wajib diakhiri "/"
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
+    fun retrofit(@BaseUrl baseUrl: HttpUrl, client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl) // wajib diakhiri "/"
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
 
     @Provides
     @Singleton
     @TanpaAuth
-    fun retrofitTanpaAuth(@BaseUrl baseUrl: HttpUrl, @TanpaAuth client: OkHttpClient, json: Json): Retrofit =
-        Retrofit.Builder()
-            .baseUrl(baseUrl)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
+    fun retrofitTanpaAuth(@BaseUrl baseUrl: HttpUrl, @TanpaAuth client: OkHttpClient, json: Json): Retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
 
     @Provides
     @Singleton

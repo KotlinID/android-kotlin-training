@@ -19,9 +19,7 @@ import kotlinx.coroutines.flow.combine
  */
 
 /** Daftar kursus yang sedang tampil: data repository + filter kategori, pencarian, dan urutan. */
-class GetKursusAktifUseCase @Inject constructor(
-    private val repository: KursusRepository,
-) {
+class GetKursusAktifUseCase @Inject constructor(private val repository: KursusRepository) {
     operator fun invoke(filter: Flow<FilterKursus>): Flow<List<Kursus>> =
         combine(repository.observeAll(), filter) { kursus, f -> f.terapkan(kursus) }
 }

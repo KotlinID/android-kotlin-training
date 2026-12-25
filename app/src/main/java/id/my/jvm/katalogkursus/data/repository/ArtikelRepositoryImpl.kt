@@ -39,10 +39,7 @@ import kotlinx.coroutines.flow.map
  * karena kombinasinya tak terbatas dan cepat basi (slide 66: network-only).
  */
 @OptIn(ExperimentalPagingApi::class)
-class ArtikelRepositoryImpl @Inject constructor(
-    private val api: ArtikelApi,
-    private val db: AppDatabase,
-) : ArtikelRepository {
+class ArtikelRepositoryImpl @Inject constructor(private val api: ArtikelApi, private val db: AppDatabase) : ArtikelRepository {
 
     private val config = PagingConfig(
         pageSize = PAGE_SIZE,
@@ -51,16 +48,15 @@ class ArtikelRepositoryImpl @Inject constructor(
         enablePlaceholders = false,
     )
 
-    override fun daftar(query: String?): Flow<PagingData<Artikel>> =
-        if (query == null) {
-            Pager(
-                config = config,
-                remoteMediator = ArtikelMediator(api, db),
-                pagingSourceFactory = { db.artikelDao().pagingSource() },
-            ).flow.map { data -> data.map { it.toDomain() } }
-        } else {
-            Pager(config = config, pagingSourceFactory = { ArtikelPagingSource(api, query) }).flow
-        }
+    override fun daftar(query: String?): Flow<PagingData<Artikel>> = if (query == null) {
+        Pager(
+            config = config,
+            remoteMediator = ArtikelMediator(api, db),
+            pagingSourceFactory = { db.artikelDao().pagingSource() },
+        ).flow.map { data -> data.map { it.toDomain() } }
+    } else {
+        Pager(config = config, pagingSourceFactory = { ArtikelPagingSource(api, query) }).flow
+    }
 
     /** Network-first (slide 66): ambil terbaru dari API; gagal (mis. offline) → pakai salinan di Room. */
     override suspend fun detail(id: Int): AppResult<Artikel> {

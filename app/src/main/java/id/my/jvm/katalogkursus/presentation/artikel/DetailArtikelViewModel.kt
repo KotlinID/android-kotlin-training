@@ -36,10 +36,8 @@ sealed interface DetailArtikelUiState {
 }
 
 @HiltViewModel
-class DetailArtikelViewModel @Inject constructor(
-    savedStateHandle: SavedStateHandle,
-    private val repository: ArtikelRepository,
-) : ViewModel() {
+class DetailArtikelViewModel @Inject constructor(savedStateHandle: SavedStateHandle, private val repository: ArtikelRepository) :
+    ViewModel() {
 
     private val artikelId = savedStateHandle.toRoute<DetailArtikel>().artikelId
 
@@ -60,6 +58,7 @@ class DetailArtikelViewModel @Inject constructor(
             _uiState.value = DetailArtikelUiState.Loading
             _uiState.value = when (val hasil = repository.detail(artikelId)) {
                 is AppResult.Ok -> DetailArtikelUiState.Sukses(hasil.data)
+
                 is AppResult.Err -> {
                     KatalogLog.gagal(FITUR, "Detail artikel id=$artikelId gagal: ${hasil.error}")
                     DetailArtikelUiState.Gagal(hasil.error)

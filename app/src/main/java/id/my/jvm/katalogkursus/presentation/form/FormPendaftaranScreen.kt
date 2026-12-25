@@ -1,7 +1,5 @@
 package id.my.jvm.katalogkursus.presentation.form
 
-import id.my.jvm.katalogkursus.presentation.components.TestTag
-import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -54,6 +53,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.domain.model.Kursus
+import id.my.jvm.katalogkursus.presentation.components.TestTag
 import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 
@@ -115,11 +115,7 @@ data class FormActions(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FormPendaftaranScreen(
-    state: FormUiState,
-    actions: FormActions,
-    modifier: Modifier = Modifier,
-) {
+fun FormPendaftaranScreen(state: FormUiState, actions: FormActions, modifier: Modifier = Modifier) {
     // Dialog konfirmasi hanya urusan tampilan.
     var dialogBatal by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
@@ -169,7 +165,9 @@ fun FormPendaftaranScreen(
                 isError = state.namaError,
                 supportingText = if (state.namaError) {
                     { Text(stringResource(R.string.error_nama)) }
-                } else null,
+                } else {
+                    null
+                },
                 singleLine = true,
                 enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
@@ -182,7 +180,9 @@ fun FormPendaftaranScreen(
                 isError = state.emailError,
                 supportingText = if (state.emailError) {
                     { Text(stringResource(R.string.error_email)) }
-                } else null,
+                } else {
+                    null
+                },
                 singleLine = true,
                 enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),

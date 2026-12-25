@@ -27,9 +27,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** Memantau jaringan secara real-time dengan NetworkCallback yang dibungkus callbackFlow (slide 81). */
 @Singleton
-class ConnectivityNetworkMonitor @Inject constructor(
-    @ApplicationContext context: Context,
-) : NetworkMonitor {
+class ConnectivityNetworkMonitor @Inject constructor(@ApplicationContext context: Context) : NetworkMonitor {
 
     private val cm = checkNotNull(context.getSystemService<ConnectivityManager>())
 

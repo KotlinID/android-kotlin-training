@@ -9,6 +9,9 @@ plugins {
     alias(libs.plugins.room)
     // Sesi 6 (slide 38): code coverage unit test
     alias(libs.plugins.kover)
+    // Sesi 6 (slide 65): format & gaya kode Kotlin
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
 
 // Sesi 5 (slide 51): plugin Firebase butuh app/google-services.json dari Firebase Console.
@@ -107,6 +110,19 @@ android {
     // Skema Room (schemas/*.json) dibaca MigrationTestHelper dari assets (slide 43). Robolectric memakai
     // assets varian aplikasi, bukan source set test → tambahkan hanya ke build type debug, tidak ikut release.
     sourceSets.getByName("debug").assets.directories.add("$projectDir/schemas")
+    // Sesi 6 (slide 62–63): Android Lint. Isu lama dicatat di lint-baseline.xml (./gradlew updateLintBaseline),
+    // sehingga build/CI hanya gagal untuk isu BARU. Laporan: app/build/reports/lint-results-<variant>.html
+    lint {
+        abortOnError = true
+        warningsAsErrors = false
+        checkReleaseBuilds = true
+        checkDependencies = false
+        baseline = file("lint-baseline.xml")
+        // Teks UI wajib di strings.xml (siap terjemahan), dan aksesibilitas gambar diperlakukan sebagai error.
+        error += listOf("HardcodedText", "ContentDescription")
+        htmlReport = true
+        xmlReport = true
+    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -259,4 +275,23 @@ if (firebaseAktif) {
             if (grupPenguji != null) groups = grupPenguji
         }
     }
+}
+
+// Sesi 6 (slide 65): ktlint memeriksa gaya kode (aturan di .editorconfig).
+//   ./gradlew ktlintCheck    → laporan di app/build/reports/ktlint/
+//   ./gradlew ktlintFormat   → perbaiki otomatis yang bisa diperbaiki
+ktlint {
+    version.set(libs.versions.ktlint)
+    android.set(true)
+    filter {
+        exclude { it.file.path.contains("/build/") }
+    }
+}
+
+// Sesi 6 (slide 65): detekt — analisis statis Kotlin (kompleksitas, code smell, potensi bug).
+//   ./gradlew detekt   → laporan di app/build/reports/detekt/
+detekt {
+    config.setFrom(rootProject.file("config/detekt.yml"))
+    buildUponDefaultConfig = true
+    baseline = file("detekt-baseline.xml")
 }

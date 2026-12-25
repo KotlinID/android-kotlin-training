@@ -28,11 +28,8 @@ import retrofit2.HttpException
  * [onTotal] menerima `meta.total` agar layar bisa menampilkan jumlah peserta sebenarnya.
  * Logcat hanya mencatat id kursus, halaman & jumlah item — nama/email peserta tidak pernah dicatat.
  */
-class PesertaPagingSource(
-    private val api: KursusApi,
-    private val kursusId: Int,
-    private val onTotal: (Int) -> Unit = {},
-) : PagingSource<Int, Peserta>() {
+class PesertaPagingSource(private val api: KursusApi, private val kursusId: Int, private val onTotal: (Int) -> Unit = {}) :
+    PagingSource<Int, Peserta>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Peserta> {
         val page = params.key ?: HALAMAN_PERTAMA
@@ -62,11 +59,10 @@ class PesertaPagingSource(
         return LoadResult.Error(AppException(error))
     }
 
-    override fun getRefreshKey(state: PagingState<Int, Peserta>): Int? =
-        state.anchorPosition?.let { posisi ->
-            val halaman = state.closestPageToPosition(posisi)
-            halaman?.prevKey?.plus(1) ?: halaman?.nextKey?.minus(1)
-        }
+    override fun getRefreshKey(state: PagingState<Int, Peserta>): Int? = state.anchorPosition?.let { posisi ->
+        val halaman = state.closestPageToPosition(posisi)
+        halaman?.prevKey?.plus(1) ?: halaman?.nextKey?.minus(1)
+    }
 
     companion object {
         private const val TAG = "Peserta"

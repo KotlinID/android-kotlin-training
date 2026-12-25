@@ -22,10 +22,9 @@ private val TOKEN_DI_BODY = Regex("(\"(?:access_token|refresh_token|password)\"\
  * Logging HTTP ke Logcat (tag `OkHttp`) hanya di build debug (slide 46).
  * Header Authorization serta token & password di body diganti ██ agar tidak pernah tercetak.
  */
-fun loggingInterceptor(): HttpLoggingInterceptor =
-    HttpLoggingInterceptor { pesan -> Log.d("OkHttp", redaksiToken(pesan)) }.apply {
-        level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
-        redactHeader("Authorization")
-    }
+fun loggingInterceptor(): HttpLoggingInterceptor = HttpLoggingInterceptor { pesan -> Log.d("OkHttp", redaksiToken(pesan)) }.apply {
+    level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
+    redactHeader("Authorization")
+}
 
 fun redaksiToken(pesan: String): String = pesan.replace(TOKEN_DI_BODY, "$1██")

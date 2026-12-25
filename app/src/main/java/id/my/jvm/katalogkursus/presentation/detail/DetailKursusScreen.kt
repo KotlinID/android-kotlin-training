@@ -47,9 +47,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.my.jvm.katalogkursus.R
 import id.my.jvm.katalogkursus.domain.model.Kursus
-import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.components.KursusGambar
 import id.my.jvm.katalogkursus.presentation.components.gambarKategori
+import id.my.jvm.katalogkursus.presentation.components.previewKursus
 import id.my.jvm.katalogkursus.presentation.theme.KatalogKursusTheme
 import id.my.jvm.katalogkursus.util.toRupiah
 
@@ -78,9 +78,11 @@ fun DetailRoute(
         DetailUiState.Loading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator()
         }
+
         DetailUiState.TidakDitemukan -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.kursus_tidak_ditemukan), style = MaterialTheme.typography.bodyLarge)
         }
+
         is DetailUiState.Sukses -> DetailKursusScreen(
             kursus = s.kursus,
             favorit = s.favorit,
@@ -130,12 +132,7 @@ fun DetailKursusScreen(
 }
 
 @Composable
-fun DetailKursusContent(
-    kursus: Kursus,
-    onDaftar: () -> Unit,
-    onLihatPeserta: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun DetailKursusContent(kursus: Kursus, onDaftar: () -> Unit, onLihatPeserta: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxSize()

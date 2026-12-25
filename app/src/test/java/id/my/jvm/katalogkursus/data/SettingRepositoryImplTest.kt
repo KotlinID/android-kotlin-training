@@ -32,10 +32,9 @@ class SettingRepositoryImplTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private fun repo(scope: TestScope, file: File = folder.newFile("uji.preferences_pb").also { it.delete() }) =
-        SettingRepositoryImpl(
-            PreferenceDataStoreFactory.create(scope = scope.backgroundScope, produceFile = { file }),
-        )
+    private fun repo(scope: TestScope, file: File = folder.newFile("uji.preferences_pb").also { it.delete() }) = SettingRepositoryImpl(
+        PreferenceDataStoreFactory.create(scope = scope.backgroundScope, produceFile = { file }),
+    )
 
     @Test
     fun `nilai bawaan saat file belum ada`() = runTest(UnconfinedTestDispatcher()) {

@@ -1,7 +1,7 @@
 package id.my.jvm.katalogkursus.data.file
 
 import android.content.Context
-import android.net.Uri
+import androidx.core.net.toUri
 import androidx.room.withTransaction
 import dagger.hilt.android.qualifiers.ApplicationContext
 import id.my.jvm.katalogkursus.data.local.AppDatabase
@@ -35,22 +35,18 @@ import kotlinx.coroutines.withContext
  * aplikasi tidak butuh izin penyimpanan karena pengguna sendiri yang memilih file lewat SAF.
  */
 @Singleton
-class CsvRepositoryImpl(
-    private val context: Context,
-    private val db: AppDatabase,
-    private val io: CoroutineDispatcher,
-) : CsvRepository {
+class CsvRepositoryImpl(private val context: Context, private val db: AppDatabase, private val io: CoroutineDispatcher) : CsvRepository {
 
     @Inject
     constructor(@ApplicationContext context: Context, db: AppDatabase) : this(context, db, Dispatchers.IO)
 
     override suspend fun ekspor(uri: String): AppResult<Int> = aman("Export") {
-        val output = context.contentResolver.openOutputStream(Uri.parse(uri), "wt") ?: error("File tidak bisa dibuka")
+        val output = context.contentResolver.openOutputStream(uri.toUri(), "wt") ?: error("File tidak bisa dibuka")
         output.use { tulis(it) }
     }
 
     override suspend fun impor(uri: String): AppResult<HasilImpor> = aman("Import") {
-        val input = context.contentResolver.openInputStream(Uri.parse(uri)) ?: error("File tidak bisa dibuka")
+        val input = context.contentResolver.openInputStream(uri.toUri()) ?: error("File tidak bisa dibuka")
         input.use { baca(it) }
     }
 

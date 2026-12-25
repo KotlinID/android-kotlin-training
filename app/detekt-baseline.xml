@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:KontakCsv.kt:KontakCsv$s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }</ID>
+    <ID>CyclomaticComplexMethod:ArtikelScreen.kt:@OptIn(ExperimentalMaterial3Api::class) @Composable fun ArtikelScreen</ID>
+    <ID>MagicNumber:FotoRepository.kt:FotoRepository$1024</ID>
+    <ID>MagicNumber:KompresFoto.kt:KompresFoto$180</ID>
+    <ID>MagicNumber:KompresFoto.kt:KompresFoto$270</ID>
+    <ID>MagicNumber:KompresFoto.kt:KompresFoto$90</ID>
+    <ID>MagicNumber:KontakCsv.kt:KontakCsv$3</ID>
+    <ID>MagicNumber:KontakCsv.kt:KontakCsv$4</ID>
+    <ID>MagicNumber:KontakCsv.kt:KontakCsv$5</ID>
+    <ID>MagicNumber:KursusRepositoryImpl.kt:KursusRepositoryImpl$1000</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$15</ID>
+    <ID>MagicNumber:NetworkModule.kt:NetworkModule$20</ID>
+    <ID>MagicNumber:SafeCall.kt:400</ID>
+    <ID>MagicNumber:SafeCall.kt:401</ID>
+    <ID>MagicNumber:SafeCall.kt:403</ID>
+    <ID>MagicNumber:SafeCall.kt:404</ID>
+    <ID>MagicNumber:SafeCall.kt:409</ID>
+    <ID>MagicNumber:SafeCall.kt:422</ID>
+    <ID>MagicNumber:SafeCall.kt:500</ID>
+    <ID>MagicNumber:SafeCall.kt:599</ID>
+    <ID>MagicNumber:TokenCrypto.kt:KeystoreTokenCrypto$256</ID>
+    <ID>MagicNumber:ValidasiPendaftaran.kt:ValidasiPendaftaran$3</ID>
+    <ID>MatchingDeclarationName:BerandaScreen.kt:BerandaActions</ID>
+    <ID>MaxLineLength:FakeKursusRepository.kt:FakeKursusRepository.Companion$"Mulai dari variabel, fungsi, null safety, hingga collection. Cocok untuk developer Java yang ingin beralih ke Kotlin dengan cepat dan idiomatis."</ID>
+    <ID>ReturnCount:ArtikelMediator.kt:ArtikelMediator$override suspend fun load: MediatorResult</ID>
+    <ID>ReturnCount:ArtikelRepositoryImpl.kt:ArtikelRepositoryImpl$override suspend fun detail: AppResult&lt;Artikel&gt;</ID>
+    <ID>ReturnCount:AuthInterceptor.kt:AuthInterceptor$override fun intercept: Response</ID>
+    <ID>ReturnCount:EncryptedTokenStore.kt:EncryptedTokenStore$private suspend fun muat: Token?</ID>
+    <ID>ReturnCount:FormKontakViewModel.kt:FormKontakViewModel$fun simpan</ID>
+    <ID>ReturnCount:GrupRepositoryImpl.kt:GrupRepositoryImpl$override suspend fun tambah: AppResult&lt;Long&gt;</ID>
+    <ID>ReturnCount:KirimTokenWorker.kt:KirimTokenWorker$override suspend fun doWork: Result</ID>
+    <ID>ReturnCount:KompresFoto.kt:KompresFoto$fun kompres: ByteArray?</ID>
+    <ID>ReturnCount:Notifier.kt:Notifier$fun tampilkan: Boolean</ID>
+    <ID>ReturnCount:PesanPush.kt:DeepLink$fun kursusId: Int?</ID>
+    <ID>ReturnCount:TokenAuthenticator.kt:TokenAuthenticator$override fun authenticate: Request?</ID>
+    <ID>StringShouldBeRawString:KontakCsvTest.kt:KontakCsvTest$"Hendi,0812345678,,\"Jl. Merdeka, No. \"\"17\"\"\",1,Keluarga"</ID>
+    <ID>StringShouldBeRawString:Logging.kt:"(\"(?:access_token|refresh_token|password)\"\\s*:\\s*\")[^\"]+"</ID>
+    <ID>StringShouldBeRawString:PerangkatTest.kt:PerangkatTest$"\"platform\":\"android\""</ID>
+    <ID>StringShouldBeRawString:PerangkatTest.kt:PerangkatTest$"\"token\":\"abc\""</ID>
+    <ID>TooGenericExceptionCaught:CsvRepositoryImpl.kt:CsvRepositoryImpl$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:EncryptedTokenStore.kt:EncryptedTokenStore$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:SafeCall.kt:e: Exception</ID>
+    <ID>TooGenericExceptionThrown:PengaturanScreen.kt:PengaturanViewModel$throw RuntimeException("Test Crash dari Pengaturan (Sesi 5)")</ID>
+  </CurrentIssues>
+</SmellBaseline>

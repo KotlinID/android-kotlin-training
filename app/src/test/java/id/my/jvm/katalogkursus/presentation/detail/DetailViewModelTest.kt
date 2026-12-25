@@ -43,8 +43,7 @@ class DetailViewModelTest {
 
     private val repo = FakeKursusRepository(FakeKursusRepository.DUMMY, latencyMs = 0)
 
-    private fun viewModel(kursusId: Int) =
-        DetailViewModel(SavedStateHandle(mapOf("kursusId" to kursusId)), repo)
+    private fun viewModel(kursusId: Int) = DetailViewModel(SavedStateHandle(mapOf("kursusId" to kursusId)), repo)
 
     @Test
     fun `id dari argumen navigasi menampilkan kursus yang cocok`() = runTest {

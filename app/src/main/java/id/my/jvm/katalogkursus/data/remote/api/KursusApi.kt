@@ -31,9 +31,5 @@ interface KursusApi {
 
     /** Peserta satu kursus, terbaru lebih dulu. Butuh Bearer (AuthInterceptor); 404 kursus tidak ada. */
     @GET("kursus/{id}/pendaftaran")
-    suspend fun peserta(
-        @Path("id") kursusId: Int,
-        @Query("page") page: Int,
-        @Query("size") size: Int,
-    ): ApiResponse<List<PesertaDto>>
+    suspend fun peserta(@Path("id") kursusId: Int, @Query("page") page: Int, @Query("size") size: Int): ApiResponse<List<PesertaDto>>
 }

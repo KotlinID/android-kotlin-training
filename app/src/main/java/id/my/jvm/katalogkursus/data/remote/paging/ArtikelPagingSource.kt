@@ -27,10 +27,7 @@ import retrofit2.HttpException
  * Memuat satu halaman artikel berdasarkan nomor halaman (offset pagination, slide 91).
  * Error dikembalikan sebagai LoadResult.Error berisi [AppException] → ditampilkan lewat LoadState.
  */
-class ArtikelPagingSource(
-    private val api: ArtikelApi,
-    private val query: String?,
-) : PagingSource<Int, Artikel>() {
+class ArtikelPagingSource(private val api: ArtikelApi, private val query: String?) : PagingSource<Int, Artikel>() {
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Artikel> {
         val page = params.key ?: HALAMAN_PERTAMA
@@ -39,7 +36,12 @@ class ArtikelPagingSource(
             val respons = api.daftar(page = page, size = PAGE_SIZE, q = query)
             val totalPages = respons.meta?.totalPages ?: page
             val data = respons.data.orEmpty().map { it.toDomain() }
-            KatalogLog.berhasil(TAG, "Daftar artikel halaman $page/$totalPages dimuat: ${data.size} item${query?.let { ", q=\"$it\"" }.orEmpty()}")
+            KatalogLog.berhasil(
+                TAG,
+                "Daftar artikel halaman $page/$totalPages dimuat: ${data.size} item${query?.let {
+                    ", q=\"$it\""
+                }.orEmpty()}",
+            )
             LoadResult.Page(
                 data = data,
                 prevKey = if (page == HALAMAN_PERTAMA) null else page - 1,
@@ -61,11 +63,10 @@ class ArtikelPagingSource(
     }
 
     /** Halaman yang dimuat ulang saat refresh: halaman terdekat dengan posisi scroll terakhir. */
-    override fun getRefreshKey(state: PagingState<Int, Artikel>): Int? =
-        state.anchorPosition?.let { posisi ->
-            val halaman = state.closestPageToPosition(posisi)
-            halaman?.prevKey?.plus(1) ?: halaman?.nextKey?.minus(1)
-        }
+    override fun getRefreshKey(state: PagingState<Int, Artikel>): Int? = state.anchorPosition?.let { posisi ->
+        val halaman = state.closestPageToPosition(posisi)
+        halaman?.prevKey?.plus(1) ?: halaman?.nextKey?.minus(1)
+    }
 
     companion object {
         private const val TAG = "Artikel"

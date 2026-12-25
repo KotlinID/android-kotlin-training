@@ -18,8 +18,4 @@ import kotlinx.serialization.Serializable
  * `{"code":"VALIDASI","message":"...","fields":{"email":"Email belum terdaftar"}}`
  */
 @Serializable
-data class ErrorDto(
-    val code: String = "",
-    val message: String = "",
-    val fields: Map<String, String> = emptyMap(),
-)
+data class ErrorDto(val code: String = "", val message: String = "", val fields: Map<String, String> = emptyMap())

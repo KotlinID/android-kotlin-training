@@ -62,6 +62,7 @@ class UploadFotoWorker @AssistedInject constructor(
                 notifier.selesaiUpload(sukses = true)
                 Result.success()
             }
+
             is AppResult.Err -> if (hasil.error in BISA_DICOBA_ULANG && runAttemptCount < MAKS_COBA) {
                 notifier.progresUpload(null) // tampilkan "menunggu" selama jeda backoff
                 Result.retry()

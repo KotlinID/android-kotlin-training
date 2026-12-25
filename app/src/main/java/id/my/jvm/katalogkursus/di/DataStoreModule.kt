@@ -37,12 +37,11 @@ object DataStoreModule {
 
     @Provides
     @Singleton
-    fun providePengaturanDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create(
-            // File rusak (mis. terpotong saat baterai habis) diganti dengan data kosong, bukan crash.
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            produceFile = { context.preferencesDataStoreFile(NAMA_FILE) },
-        )
+    fun providePengaturanDataStore(@ApplicationContext context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        // File rusak (mis. terpotong saat baterai habis) diganti dengan data kosong, bukan crash.
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        produceFile = { context.preferencesDataStoreFile(NAMA_FILE) },
+    )
 
     /**
      * Sesi 5: DataStore terpisah untuk token terenkripsi. File terpisah agar bisa dikecualikan dari backup
@@ -51,11 +50,10 @@ object DataStoreModule {
     @Provides
     @Singleton
     @SesiStore
-    fun provideSesiDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        PreferenceDataStoreFactory.create(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            produceFile = { context.preferencesDataStoreFile(NAMA_FILE_SESI) },
-        )
+    fun provideSesiDataStore(@ApplicationContext context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        produceFile = { context.preferencesDataStoreFile(NAMA_FILE_SESI) },
+    )
 
     const val NAMA_FILE_SESI = "sesi"
 }

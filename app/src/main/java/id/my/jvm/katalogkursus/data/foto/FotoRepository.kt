@@ -33,10 +33,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
  */
 
 @Singleton
-class FotoRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
-    private val api: FotoApi,
-) {
+class FotoRepository @Inject constructor(@ApplicationContext private val context: Context, private val api: FotoApi) {
     /** File hasil kompres menunggu diunggah. Di filesDir (bukan cache) agar tidak dihapus sistem saat antre. */
     val fileAntre: File get() = File(context.filesDir, "unggah/foto-profil.jpg")
 
