@@ -39,7 +39,8 @@ android {
         versionCode = 1
         versionName = "1.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Sesi 6 (slide 37): runner yang mengganti Application dengan HiltTestApplication saat instrumented test.
+        testInstrumentationRunner = "id.my.jvm.katalogkursus.HiltTestRunner"
     }
 
     // Satu codebase, dua environment. Build variant = flavor × build type (devDebug, prodRelease, ...).
@@ -182,6 +183,12 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
+    // Sesi 6: instrumented test di emulator — Hilt testing (modul pengganti) & WorkManager versi test
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.hilt.android.testing)
+    kspAndroidTest(libs.hilt.compiler)
+    kspAndroidTest(libs.kotlin.metadata.jvm)
+    androidTestImplementation(libs.androidx.work.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -1,5 +1,7 @@
 package id.my.jvm.katalogkursus.presentation.login
 
+import id.my.jvm.katalogkursus.presentation.components.TestTag
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -130,7 +132,7 @@ fun LoginScreen(
                 singleLine = true,
                 enabled = !state.memuat,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                modifier = lebarForm,
+                modifier = lebarForm.testTag(TestTag.LOGIN_EMAIL),
             )
             OutlinedTextField(
                 value = state.password,
@@ -153,7 +155,7 @@ fun LoginScreen(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { if (state.bisaMasuk) onMasuk() }),
-                modifier = lebarForm,
+                modifier = lebarForm.testTag(TestTag.LOGIN_PASSWORD),
             )
 
             state.pesanError?.let {
@@ -163,7 +165,7 @@ fun LoginScreen(
             Button(
                 onClick = onMasuk,
                 enabled = state.bisaMasuk,
-                modifier = lebarForm.height(48.dp),
+                modifier = lebarForm.height(48.dp).testTag(TestTag.LOGIN_MASUK),
             ) {
                 if (state.memuat) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

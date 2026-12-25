@@ -1,5 +1,7 @@
 package id.my.jvm.katalogkursus.presentation.form
 
+import id.my.jvm.katalogkursus.presentation.components.TestTag
+import androidx.compose.ui.platform.testTag
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -171,7 +173,7 @@ fun FormPendaftaranScreen(
                 singleLine = true,
                 enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(TestTag.FORM_NAMA),
             )
             OutlinedTextField(
                 value = state.email,
@@ -184,7 +186,7 @@ fun FormPendaftaranScreen(
                 singleLine = true,
                 enabled = !state.mengirim,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(TestTag.FORM_EMAIL),
             )
 
             Text(stringResource(R.string.label_level), style = MaterialTheme.typography.titleMedium)
@@ -227,7 +229,7 @@ fun FormPendaftaranScreen(
             Button(
                 onClick = actions.onDaftar,
                 enabled = state.bisaDaftar,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag(TestTag.FORM_DAFTAR),
             ) {
                 if (state.mengirim) {
                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

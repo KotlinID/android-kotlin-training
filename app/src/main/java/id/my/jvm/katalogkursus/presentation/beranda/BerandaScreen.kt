@@ -1,5 +1,7 @@
 package id.my.jvm.katalogkursus.presentation.beranda
 
+import id.my.jvm.katalogkursus.presentation.components.TestTag
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -258,7 +260,7 @@ fun DaftarKursus(
         return
     }
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().testTag(TestTag.BERANDA_DAFTAR),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
