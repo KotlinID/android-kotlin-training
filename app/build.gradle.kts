@@ -1,4 +1,5 @@
 import com.google.firebase.appdistribution.gradle.AppDistributionExtension
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -26,6 +27,22 @@ if (firebaseAktif) {
     logger.lifecycle("google-services.json tidak ada: build tanpa Firebase (lihat README › Integrasi Firebase)")
 }
 
+// Sesi 6 (slide 75): kredensial signing release dibaca dari keystore.properties (lokal, TIDAK di-commit)
+// atau environment variable (CI): KS_FILE, KS_PASS, KS_ALIAS, KEY_PASS. Tanpa kredensial → release tidak di-sign.
+val keystoreProps = Properties().apply {
+    rootProject.file("keystore.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}
+
+fun kredensial(kunci: String, env: String): String? = keystoreProps.getProperty(kunci) ?: providers.environmentVariable(env).orNull
+
+val ksFile = kredensial("storeFile", "KS_FILE")
+
+// Sesi 6 (slide 80–81): versionName mengikuti Semantic Versioning; versionCode diturunkan darinya
+// (major*10000 + minor*100 + patch) atau diambil dari nomor build CI (BUILD_NUMBER) bila ada.
+val versiAplikasi = "1.6.0"
+val kodeVersi = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).orNull
+    ?: versiAplikasi.split(".").map(String::toInt).let { (major, minor, patch) -> major * 10000 + minor * 100 + patch }
+
 // Sesi 6: classpath terpisah hanya untuk mengambil jar byte-buddy-agent milik MockK (lihat testOptions).
 val mockkAgent: Configuration = configurations.create("mockkAgent")
 
@@ -41,8 +58,8 @@ android {
         applicationId = "id.my.jvm.katalogkursus"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = kodeVersi
+        versionName = versiAplikasi
 
         // Sesi 6 (slide 37): runner yang mengganti Application dengan HiltTestApplication saat instrumented test.
         testInstrumentationRunner = "id.my.jvm.katalogkursus.HiltTestRunner"
@@ -82,12 +99,28 @@ android {
         }
     }
 
+    signingConfigs {
+        if (ksFile != null) {
+            create("release") {
+                storeFile = rootProject.file(ksFile)
+                storePassword = kredensial("storePassword", "KS_PASS")
+                keyAlias = kredensial("keyAlias", "KS_ALIAS")
+                keyPassword = kredensial("keyPassword", "KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Sesi 6 (slide 76–77): R8 — shrink, obfuscate & optimize kode + buang resource tak terpakai.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Tanpa packageScope: R8 memproses SELURUH kode (aplikasi + library), bukan hanya androidx/kotlin.
+                keepRules {
+                    files.add(file("proguard-rules.pro"))
+                }
             }
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

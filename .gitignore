@@ -22,3 +22,8 @@ local.properties
 
 # Sesi 5: konfigurasi Firebase milik masing-masing project (unduh dari Firebase Console ke app/)
 google-services.json
+
+# Sesi 6: keystore & kredensial signing TIDAK PERNAH di-commit
+keystore.properties
+*.jks
+*.keystore
