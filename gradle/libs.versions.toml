@@ -34,6 +34,7 @@ firebaseAppDistributionPlugin = "5.3.1"
 mockk = "1.14.13"
 turbine = "1.2.1"
 androidxTestRunner = "1.7.0"
+kover = "0.9.11"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -104,3 +105,5 @@ room = { id = "androidx.room", version.ref = "room" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
 firebase-appdistribution = { id = "com.google.firebase.appdistribution", version.ref = "firebaseAppDistributionPlugin" }
+# Sesi 6
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }

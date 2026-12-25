@@ -7,6 +7,8 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    // Sesi 6 (slide 38): code coverage unit test
+    alias(libs.plugins.kover)
 }
 
 // Sesi 5 (slide 51): plugin Firebase butuh app/google-services.json dari Firebase Console.
@@ -22,7 +24,7 @@ if (firebaseAktif) {
 }
 
 // Sesi 6: classpath terpisah hanya untuk mengambil jar byte-buddy-agent milik MockK (lihat testOptions).
-val mockkAgent: Configuration by configurations.creating { isTransitive = true }
+val mockkAgent: Configuration = configurations.create("mockkAgent")
 
 android {
     namespace = "id.my.jvm.katalogkursus"
@@ -109,6 +111,49 @@ android {
         compose = true
         buildConfig = true
         resValues = true
+    }
+}
+
+// Sesi 6 (slide 38–39): coverage unit test dengan Kover.
+//   ./gradlew koverHtmlReportDevDebug   → app/build/reports/kover/htmlDevDebug/index.html
+//   ./gradlew koverVerifyDevDebug       → gagal bila coverage di bawah batas minimum
+// Yang dihitung: logika (domain, data, ViewModel). UI Compose diuji lewat instrumented test (androidTest),
+// jadi fungsi @Composable dan kode hasil generate (Hilt, Room, serialization) dikecualikan.
+kover {
+    currentProject {
+        instrumentation {
+            // Kelas yang di-mock MockK (retransform) tidak boleh ikut diinstrumentasi agent Kover: dua agent
+            // mengubah kelas yang sama → "class redefinition failed". Di test Robolectric, kelas library
+            // (mis. kotlinx Flow) ikut dimuat ulang, jadi library juga dikecualikan. Interface domain tanpa logika.
+            excludedClasses.addAll(
+                "kotlin.*",
+                "kotlinx.*",
+                "id.my.jvm.katalogkursus.domain.repository.*",
+                "id.my.jvm.katalogkursus.domain.monitoring.*",
+            )
+        }
+    }
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "*Hilt_*", "*_Factory", "*_Factory\$*", "*_HiltModules*", "*_MembersInjector", "*_GeneratedInjector",
+                    "dagger.hilt.internal.*", "hilt_aggregated_deps.*", "*_Impl", "*_Impl\$*", "*\$\$serializer",
+                    "*.BuildConfig", "*.R", "*.R\$*", "*.ComposableSingletons*",
+                    "id.my.jvm.katalogkursus.di.*", "id.my.jvm.katalogkursus.presentation.theme.*",
+                    // server tiruan flavor dev: alat bantu latihan, bukan logika aplikasi
+                    "id.my.jvm.katalogkursus.data.remote.mock.*",
+                    "id.my.jvm.katalogkursus.App", "id.my.jvm.katalogkursus.MainActivity",
+                )
+                annotatedBy("androidx.compose.runtime.Composable", "androidx.compose.ui.tooling.preview.Preview")
+            }
+        }
+        verify {
+            // Batas bawah keseluruhan: mencegah coverage turun diam-diam saat fitur baru ditambah tanpa test.
+            rule("Coverage minimum") {
+                minBound(50)
+            }
+        }
     }
 }
 
